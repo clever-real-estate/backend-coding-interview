@@ -1,11 +1,26 @@
+from django_restql.mixins import DynamicFieldsMixin
 from rest_framework import serializers
+from photos.models import Photo, Photographer
 
-from photos.models import Photo
+
+class PhotographerSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Photographer
+        fields = [
+            "id",
+            "name",
+            "url",
+        ]
+        read_only_fields = ["id"]
 
 
-class PhotoSerializer(serializers.ModelSerializer):
-    photographer = serializers.StringRelatedField(read_only=True)
-    photographer_url = serializers.SerializerMethodField()
+
+class PhotoSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
+    photographer = serializers.PrimaryKeyRelatedField(
+        queryset=Photographer.objects.all(),
+        required=True,
+        help_text="ID of the photographer who owns this photo"
+    )
 
     # method fields
     large2x = serializers.SerializerMethodField()
@@ -25,7 +40,6 @@ class PhotoSerializer(serializers.ModelSerializer):
             "height",
             "url",
             "photographer",
-            "photographer_url",
             "avg_color",
             "src_original",
             "large2x",
@@ -39,7 +53,7 @@ class PhotoSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at", "photographer"]
 
     def get_photographer_url(self, obj):
         if obj.photographer:
@@ -65,6 +79,4 @@ class PhotoSerializer(serializers.ModelSerializer):
         return f"{obj.src_original}?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200"
 
     def get_tiny(self, obj):
-        return (
-            f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
-        )
+        return f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"

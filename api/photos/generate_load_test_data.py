@@ -2,7 +2,7 @@ import csv
 import random
 
 output_file = "photos_loadtest.csv"
-num_rows = 10_000_000
+num_rows = 500_000
 
 photographer_pool = [
     "Ryan Johnson",

@@ -260,16 +260,30 @@ X rework the import to correctly build photographers and relate to the photos cr
 
 I got into a rabbit hole of doing the performance test/large data set for a bit... continuing on...
 
+added black and isort to clean up code to match standards
+
+added a graphql like behavior package that I found to the serializer that I wanted to try out, lets to reduce the amount of data if you only need particular fields like:
+
+<EXAMPLE>
+
+
+
+
 X added pagination to list endpoint for preparation for more than 10 photos :)
 
-_ include a simple access control for users 
-_ admin api users -> can create, update, and destroy photos  (add create/update/delete endpoints)
-_ api users -> can only read existing photos, search etc
-_ write tests around these important security related cases
+_ define how to setup users and make them admins or not, and how to generate an API token for them
+
+_ secure the endpoints by Token and generate error handling logic
+
+X define other API crud routes for photos only (not worried about photographers management for this project scope)
+
+_ normal api users -> can only read photos, filter, search etc on the list endpoint, other endpoints return errors (create/update/delete)
+
+_ admin api users, can delete photos, can use all endpoints
+
+_ ^^ write tests around these important security related cases
 
 
-I will define routes for CRUD operations and protect them with the above. The token will identify the user and I will use the built in django admin boolean to determine an admin
-(keep it simple)
 
 
 _ add some filtering, search capability to the list endpoint
@@ -278,6 +292,9 @@ _ add some filtering, search capability to the list endpoint
 _ add a documentation tool, write documentation and the process to read and use it. 
 
 _ review and add polish/nice-to-haves
+
+
+
 
 
 

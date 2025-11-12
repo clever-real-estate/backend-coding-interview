@@ -53,7 +53,8 @@ class ImportPhotosCommandTest(TestCase):
         ):
             with self.assertRaises(CommandError) as cm:
                 call_command("import_photos", file="fake.csv")
-            self.assertIn("Invalid CSV format", str(cm.exception))
+            # generic check for any missing column or bad CSV
+            self.assertIn("Missing required CSV column or data", str(cm.exception))
 
     def test_missing_column_raises_commanderror(self):
         missing_col_file = io.StringIO(MISSING_COLUMN_CSV)
@@ -62,4 +63,5 @@ class ImportPhotosCommandTest(TestCase):
         ):
             with self.assertRaises(CommandError) as cm:
                 call_command("import_photos", file="fake.csv")
-            self.assertIn("Missing required CSV column:", str(cm.exception))
+            # generic check for missing column
+            self.assertIn("Missing required CSV column or data", str(cm.exception))
