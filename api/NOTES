@@ -246,7 +246,7 @@ The import process shouldn't overwrite any existing data - this is something I w
 
 Since the API needs are open and broad now that I have the basics, here is the plan for next
 
-adapt the serializer to include the parameters for alt image sizes:
+X adapt the serializer to include the parameters for alt image sizes:
 the formula is something like
 https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg, (original)
 https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940,
@@ -254,33 +254,39 @@ https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg?auto=compre
 So 'large2x' option will take original and append '?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940' to it
 this will be built in such a way to be extensible to create alternative configurations without changing a ton of code.
 
-Photo model
-    alternates relation?
-
-Add Photographer model - just to demonstrate usage of relations in serializers, db indexes, etc
-rework the import to correctly build photographers and relate to the photos created
+X Add Photographer model - just to demonstrate usage of relations in serializers, db indexes, etc
+X rework the import to correctly build photographers and relate to the photos created
 
 
-include a simple access control for users 
+I got into a rabbit hole of doing the performance test/large data set for a bit... continuing on...
 
-admin api users -> can create, update, and destroy photos
+X added pagination to list endpoint for preparation for more than 10 photos :)
 
-^ write tests around these important security related cases
-
-
-api users -> can only read existing photos, search etc
+_ include a simple access control for users 
+_ admin api users -> can create, update, and destroy photos  (add create/update/delete endpoints)
+_ api users -> can only read existing photos, search etc
+_ write tests around these important security related cases
 
 
 I will define routes for CRUD operations and protect them with the above. The token will identify the user and I will use the built in django admin boolean to determine an admin
 (keep it simple)
 
-I might add some filtering, search capability.
+
+_ add some filtering, search capability to the list endpoint
 
 
-I will add the documentation and polish/nice-to-haves
+_ add a documentation tool, write documentation and the process to read and use it. 
 
-I might play with the idea of importing 100,000+ dummy data rows,  1,000,000 rows,  10,000,000 rows, to see the impact of performance in DB/API response times
+_ review and add polish/nice-to-haves
 
-some written notes on production-izing the app and thoughts of things to do there, that I won't actually code up.
+
+
+below are some written notes on my thoughts on further things I would do for productionizing the app:
+* No storing of any sensitive secrets in git repositort, use environment variables
+* separation of local dev/staging/prod configs
+* CORS headers settings and security for CSRF/etc.
+* api result caching
+* usage of things like cloudfare CDN or image caching specific services to this project needs
+
 
 

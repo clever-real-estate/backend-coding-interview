@@ -28,23 +28,61 @@ i5@DESKTOP-KGT8FJV MINGW64 ~/webdev/backend-coding-interview/api (ryan-johnson)
 commit changes and explain what you added
 
 
+### migrate the database
+for local developing, using sqlite is fine for now
+`python manage.py migrate`
+
+
 ### create superuser account
 `python manage.py createsuperuser`
 
 follow the prompts
 
-### migrate the database
-for local developing, using sqlite is fine for now
-`python manage.py migrate`
-
 ### check that the app is runnable
 `python manage.py runserver`
 
-test in browser/login at localhost:8000/admin with your superuser
+test in browser/login at localhost:8000/admin with your superuser creds
 
 ### Import photos
 
-`python manage.py import_photos photos.csv`
+`python manage.py import_photos --file photos.csv`
+
+view output of command and in django admin to see the data
+
+
+### my process to reset db and start over from scratch
+
+1. kill running server process
+2. delete db.sqlite3
+3. repeat the above steps from migrate onward
+
+
+### generate/load the load test big csv file
+
+clean the DB like above, then generate the big file (~7 GB csv for 10million rows)
+
+`python generate_load_test_data.py`
+
+Use the special data import script that drops to raw SQL and efficiently adds the huge dataset
+
+`python manage.py shell_plus`
+
+type the following
+
+`from photos.loadtest import load_data` #(press enter)
+
+`load_data()` #(press enter)
+
+Give it a few minutes to process. Should take 3-4 mins 
+
+Be sure to delete the generated CSV and sqlite DB when done. 
+
+I tried with 500,000 rows and 10 million..
+
+500,000:  50-75ms response with 100 per page
+10,000,000:  
+
+Try different sizes, but at 10 million rows, CSV ends up being 10 GB and the DB 15GB+
 
 
 
