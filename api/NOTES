@@ -1,0 +1,58 @@
+Going to keep a little log/journal of my thoughts as I work through this.
+
+My goto framework is django and immediately I added in django rest framework and start to work on my Photo model.
+
+I do not want to spend too much time on the authentication or make it too complicated, and I am thinking that the builtin auth models will be good enough.
+
+When I started thinking about the API's auth, I wanted to reach for a simple solution to be able to focus on the whole project, so I think I will use the Token Authentication in DRF.
+
+One thing that is ingrained in my process is to develop a standardized structure for responses. It can start minimal and I usually start like with these rough patterns when I am unsure in the beginning of a new API service.
+
+{"status": "success", "detail": "put the result context, either json or detailed messages here"}
+{"status": "error", "detail": "put the result context, either json or detailed messages here"}
+
+I choose to explicitly add a status with a human readable message, for clarity and ease of parsing results in code. Checking status codes 200, 404, 400, 500, etc is fine, but when it gets down to what we're doing there, we want to know in a broader sense if my API request worked or succeeded in its intent. First, before any other technical or fine-grained detail, like WHY it worked or did not work.
+
+
+Another little thing I always do is set up very rough try/except blocks any/all of my endpoints and try to test for happy path, and edge/failure cases. I keep in mind the general python best practices with these, but I think sometimes it is ok to start with a very generic block like this. (And gradually add in catching more specific exceptions when you start to see which ones occur frequently.)
+
+try:
+	# api request
+except:
+	raise("something went wrong")
+
+
+try:
+	# api request
+except IntegrityError:
+	# specific exception processing
+except:
+	return Response("something else went wrong")
+
+
+I'm now working on naming and field types for the photo model and once I have an initial migration run, I plan to use a custom management task to be used as the photo import mechanism. So the user can load photos with a command like  `python manage.py import_photos photos.csv`
+
+
+A few things to call out that I notice
+
+there is an id column. I am choosing to add an additional pexels_id column and placing that value in it. Alongside of django creating an autoincrement primary key ID. I am not sure the intent of those 21751820 numbers. They could just be a sample of a larger database and using the built in ID would be fine, going from 1 to 10.
+However, in the case that those IDs are pexels specific, and it seems like they are, this seems like a more robust choice to potentially allow photos with other sources to be stored
+
+Another note is the columns for src.original and all variations are all just variations of the same URL, with different parameters added. Even though I could just store each value in its own column, for the sake of being able to expand this system later, I will build a way to get each variation by appending the approprate parameters onto src_original
+
+This is the first time I've actually used this, but django has a URLField, which has built in validation to ensure a string looks like a URL and raises an error if it doesn't.
+
+
+It's probably not going to be entirely necessary, but I am adding a library/tool that is one of my must-haves,  shell_plus (part of django-extensions)
+https://django-extensions.readthedocs.io/en/latest/shell_plus.html
+shell_plus is helpful for autoloading models in the shell for quick testing in django's console/shell, but it has a whole suite of utilities and addons for django.
+it helps by saving the need to import every Model you want to work with and autoloads all models when the shell opens, much like the behavior of the ruby on rails console.
+
+to try it,  `python manage.py shell_plus` instead of `python manage.py shell`
+
+
+Another random thought, I really don't think it is necessary, but photographer could be its own relation model in theory. Not going to do it, just calling it out.
+
+
+I have a working/running app and beginning of an import command. Also working on implementing the barebones list endpoint serializer/view in DRF and researching how I will create the API features and documentation next
+
