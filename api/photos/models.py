@@ -16,4 +16,4 @@ class Photo(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)
 
 	def __str__(self):
-		return f"Photo {pexels_id} - {url}"
+		return f"Photo {self.pexels_id} - {self.url}"

@@ -1,9 +1,7 @@
-from rest_framework import generics
-from rest_framework.permissions import IsAdminUser
-
+from rest_framework import viewsets
 from photos.models import Photo
+from photos.serializers import PhotoSerializer
 
-class PhotosList(generics.ListCreateAPIView):
+class PhotoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Photo.objects.all()
-    serializer_class = UserSerializer
-    permission_classes = [IsAdminUser]
+    serializer_class = PhotoSerializer

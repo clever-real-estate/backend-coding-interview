@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from models import Photo
+from photos.models import Photo
 
 
 class PhotoSerializer(serializers.Serializer):

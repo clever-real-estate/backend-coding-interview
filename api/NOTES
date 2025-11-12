@@ -51,8 +51,236 @@ it helps by saving the need to import every Model you want to work with and auto
 to try it,  `python manage.py shell_plus` instead of `python manage.py shell`
 
 
-Another random thought, I really don't think it is necessary, but photographer could be its own relation model in theory. Not going to do it, just calling it out.
+I am not sure on how necessary, but photographer could be extracted into its own relation/model... not sure how I will handle this yet.
+I am leaning to not doing it - for the reason this is a photos management service, (based on seemingly external data from a 3rd party) and I am not sure I will have the time or a need to build out a photographer table, until it serves a real purpose or user need. but I might do it anyways for having things robust and to be an example for a large scale production app.
 
 
 I have a working/running app and beginning of an import command. Also working on implementing the barebones list endpoint serializer/view in DRF and researching how I will create the API features and documentation next
+
+
+~ 2hrs in... 
+I now have a working import to the photos table. and an api to show a simple json list of the photos
+
+
+i5@DESKTOP-KGT8FJV MINGW64 ~/webdev/backend-coding-interview/api (ryan-johnson)
+$ python manage.py import_photos --file photos.csv
+Importing data from photos.csv
+Existing photo untouched: 21751820
+New photo created: 21405575
+New photo created: 21294736
+New photo created: 21617723
+New photo created: 21328017
+New photo created: 21315872
+New photo created: 21294950
+New photo created: 21274611
+New photo created: 21705409
+New photo created: 21077134
+(.venv)
+i5@DESKTOP-KGT8FJV MINGW64 ~/webdev/backend-coding-interview/api (ryan-johnson)
+$ python manage.py import_photos --file photos.csv
+Importing data from photos.csv
+Existing photo untouched: 21751820
+Existing photo untouched: 21405575
+Existing photo untouched: 21294736
+Existing photo untouched: 21617723
+Existing photo untouched: 21328017
+Existing photo untouched: 21315872
+Existing photo untouched: 21294950
+Existing photo untouched: 21274611
+Existing photo untouched: 21705409
+Existing photo untouched: 21077134
+(.venv)
+
+
+GET - http://localhost:8000/api/photos
+
+[
+    {
+        "pexels_id": 21751820,
+        "width": 3888,
+        "height": 5184,
+        "url": "https://www.pexels.com/photo/a-small-island-surrounded-by-trees-in-the-middle-of-a-lake-21751820/",
+        "photographer": "Felix",
+        "photographer_url": "https://www.pexels.com/@felix-57767809",
+        "photographer_id": 57767809,
+        "avg_color": "#333831",
+        "src_original": "https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg",
+        "alt": "A small island surrounded by trees in the middle of a lake",
+        "created_at": "2025-11-12T17:15:33.164973Z",
+        "updated_at": "2025-11-12T17:15:33.164992Z"
+    },
+    {
+        "pexels_id": 21405575,
+        "width": 5284,
+        "height": 3514,
+        "url": "https://www.pexels.com/photo/elderly-man-and-woman-with-bikes-at-park-21405575/",
+        "photographer": "Centre for Ageing Better",
+        "photographer_url": "https://www.pexels.com/@centre-for-ageing-better-55954677",
+        "photographer_id": 55954677,
+        "avg_color": "#6D755E",
+        "src_original": "https://images.pexels.com/photos/21405575/pexels-photo-21405575.jpeg",
+        "alt": "Two older people cycling",
+        "created_at": "2025-11-12T17:15:51.673787Z",
+        "updated_at": "2025-11-12T17:15:51.673802Z"
+    },
+    {
+        "pexels_id": 21294736,
+        "width": 3456,
+        "height": 4608,
+        "url": "https://www.pexels.com/photo/people-on-a-beach-in-black-and-white-21294736/",
+        "photographer": "Victor  de Dompablo",
+        "photographer_url": "https://www.pexels.com/@vkiller",
+        "photographer_id": 1023620,
+        "avg_color": "#757472",
+        "src_original": "https://images.pexels.com/photos/21294736/pexels-photo-21294736.jpeg",
+        "alt": "Black and white photo of people walking on the beach",
+        "created_at": "2025-11-12T17:15:51.685096Z",
+        "updated_at": "2025-11-12T17:15:51.685108Z"
+    },
+    {
+        "pexels_id": 21617723,
+        "width": 6000,
+        "height": 4000,
+        "url": "https://www.pexels.com/photo/arg-karim-khan-zand-21617723/",
+        "photographer": "Amim kashmiri",
+        "photographer_url": "https://www.pexels.com/@amim-kashmiri-1172536446",
+        "photographer_id": 1172536446,
+        "avg_color": "#434343",
+        "src_original": "https://images.pexels.com/photos/21617723/pexels-photo-21617723.jpeg",
+        "alt": "arg karim khan zand",
+        "created_at": "2025-11-12T17:15:51.697117Z",
+        "updated_at": "2025-11-12T17:15:51.697131Z"
+    },
+    {
+        "pexels_id": 21328017,
+        "width": 5207,
+        "height": 7800,
+        "url": "https://www.pexels.com/photo/portrait-of-hugging-couple-in-black-and-white-21328017/",
+        "photographer": "Kinga Runo",
+        "photographer_url": "https://www.pexels.com/@kinga-runo-1157203540",
+        "photographer_id": 1157203540,
+        "avg_color": "#636363",
+        "src_original": "https://images.pexels.com/photos/21328017/pexels-photo-21328017.jpeg",
+        "alt": "Couple photography, Kinga Runo, Bath, Bristol ",
+        "created_at": "2025-11-12T17:15:51.708222Z",
+        "updated_at": "2025-11-12T17:15:51.708237Z"
+    },
+    {
+        "pexels_id": 21315872,
+        "width": 4160,
+        "height": 6240,
+        "url": "https://www.pexels.com/photo/roofs-of-buildings-in-london-21315872/",
+        "photographer": "Matteo Roman",
+        "photographer_url": "https://www.pexels.com/@matteo-roman-1151921619",
+        "photographer_id": 1151921619,
+        "avg_color": "#91A197",
+        "src_original": "https://images.pexels.com/photos/21315872/pexels-photo-21315872.jpeg",
+        "alt": "A glimpse of London",
+        "created_at": "2025-11-12T17:15:51.720145Z",
+        "updated_at": "2025-11-12T17:15:51.720160Z"
+    },
+    {
+        "pexels_id": 21294950,
+        "width": 5184,
+        "height": 3456,
+        "url": "https://www.pexels.com/photo/silhouettes-of-people-horseback-riding-on-a-beach-at-sunset-21294950/",
+        "photographer": "Badr Samih",
+        "photographer_url": "https://www.pexels.com/@badr-samih-1061561024",
+        "photographer_id": 1061561024,
+        "avg_color": "#7C401B",
+        "src_original": "https://images.pexels.com/photos/21294950/pexels-photo-21294950.jpeg",
+        "alt": "End of the day with the horses of Casablanca",
+        "created_at": "2025-11-12T17:15:51.730993Z",
+        "updated_at": "2025-11-12T17:15:51.731007Z"
+    },
+    {
+        "pexels_id": 21274611,
+        "width": 2862,
+        "height": 4296,
+        "url": "https://www.pexels.com/photo/sunlit-lake-on-salt-flat-21274611/",
+        "photographer": "Marcelo Gonzalez",
+        "photographer_url": "https://www.pexels.com/@marcelo-gonzalez-1141370437",
+        "photographer_id": 1141370437,
+        "avg_color": "#798792",
+        "src_original": "https://images.pexels.com/photos/21274611/pexels-photo-21274611.jpeg",
+        "alt": "Profundidad",
+        "created_at": "2025-11-12T17:15:51.741972Z",
+        "updated_at": "2025-11-12T17:15:51.741985Z"
+    },
+    {
+        "pexels_id": 21705409,
+        "width": 2920,
+        "height": 3965,
+        "url": "https://www.pexels.com/photo/a-large-group-of-pink-and-white-flowers-21705409/",
+        "photographer": "Guzel'S",
+        "photographer_url": "https://www.pexels.com/@guzel-s-3331480",
+        "photographer_id": 3331480,
+        "avg_color": "#8F806B",
+        "src_original": "https://images.pexels.com/photos/21705409/pexels-photo-21705409.jpeg",
+        "alt": "Free stock photo of awakening, background, blooming",
+        "created_at": "2025-11-12T17:15:51.751867Z",
+        "updated_at": "2025-11-12T17:15:51.751881Z"
+    },
+    {
+        "pexels_id": 21077134,
+        "width": 2551,
+        "height": 4536,
+        "url": "https://www.pexels.com/photo/aerial-view-of-a-surfer-riding-a-wave-21077134/",
+        "photographer": "Lukas  Faust",
+        "photographer_url": "https://www.pexels.com/@lukasfst",
+        "photographer_id": 54872664,
+        "avg_color": "#8C968E",
+        "src_original": "https://images.pexels.com/photos/21077134/pexels-photo-21077134.jpeg",
+        "alt": "Canggu Surfer",
+        "created_at": "2025-11-12T17:15:51.759895Z",
+        "updated_at": "2025-11-12T17:15:51.759909Z"
+    }
+]
+
+
+
+The import process shouldn't overwrite any existing data - this is something I will be writing tests around
+
+=========================================================================================================================================
+
+
+Since the API needs are open and broad now that I have the basics, here is the plan for next
+
+adapt the serializer to include the parameters for alt image sizes:
+the formula is something like
+https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg, (original)
+https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940,
+
+So 'large2x' option will take original and append '?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940' to it
+this will be built in such a way to be extensible to create alternative configurations without changing a ton of code.
+
+Photo model
+    alternates relation?
+
+Add Photographer model - just to demonstrate usage of relations in serializers, db indexes, etc
+rework the import to correctly build photographers and relate to the photos created
+
+
+include a simple access control for users 
+
+admin api users -> can create, update, and destroy photos
+
+^ write tests around these important security related cases
+
+
+api users -> can only read existing photos, search etc
+
+
+I will define routes for CRUD operations and protect them with the above. The token will identify the user and I will use the built in django admin boolean to determine an admin
+(keep it simple)
+
+I might add some filtering, search capability.
+
+
+I will add the documentation and polish/nice-to-haves
+
+I might play with the idea of importing 100,000+ dummy data rows,  1,000,000 rows,  10,000,000 rows, to see the impact of performance in DB/API response times
+
+some written notes on production-izing the app and thoughts of things to do there, that I won't actually code up.
+
 
