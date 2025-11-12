@@ -7,26 +7,33 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Photo',
+            name="Photo",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('pexels_id', models.IntegerField()),
-                ('width', models.IntegerField()),
-                ('height', models.IntegerField()),
-                ('url', models.URLField(max_length=2000)),
-                ('photographer', models.CharField(max_length=255)),
-                ('photographer_url', models.URLField(max_length=2000)),
-                ('photographer_id', models.IntegerField()),
-                ('avg_color', models.URLField(max_length=2000)),
-                ('src_original', models.URLField(max_length=2000)),
-                ('alt', models.CharField(max_length=255)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("pexels_id", models.IntegerField()),
+                ("width", models.IntegerField()),
+                ("height", models.IntegerField()),
+                ("url", models.URLField(max_length=2000)),
+                ("photographer", models.CharField(max_length=255)),
+                ("photographer_url", models.URLField(max_length=2000)),
+                ("photographer_id", models.IntegerField()),
+                ("avg_color", models.URLField(max_length=2000)),
+                ("src_original", models.URLField(max_length=2000)),
+                ("alt", models.CharField(max_length=255)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
         ),
     ]

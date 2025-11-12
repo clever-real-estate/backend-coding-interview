@@ -7,40 +7,50 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('photos', '0001_initial'),
+        ("photos", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Photographer',
+            name="Photographer",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('pexels_id', models.IntegerField(unique=True)),
-                ('name', models.CharField(max_length=255)),
-                ('url', models.URLField(max_length=2000)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("pexels_id", models.IntegerField(unique=True)),
+                ("name", models.CharField(max_length=255)),
+                ("url", models.URLField(max_length=2000)),
             ],
         ),
         migrations.RemoveField(
-            model_name='photo',
-            name='photographer_id',
+            model_name="photo",
+            name="photographer_id",
         ),
         migrations.RemoveField(
-            model_name='photo',
-            name='photographer_url',
+            model_name="photo",
+            name="photographer_url",
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='avg_color',
+            model_name="photo",
+            name="avg_color",
             field=models.CharField(max_length=7),
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='pexels_id',
+            model_name="photo",
+            name="pexels_id",
             field=models.IntegerField(unique=True),
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='photographer',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='photos.photographer'),
+            model_name="photo",
+            name="photographer",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="photos.photographer"
+            ),
         ),
     ]

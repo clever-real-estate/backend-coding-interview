@@ -57,11 +57,20 @@ view output of command and in django admin to see the data
 3. repeat the above steps from migrate onward
 
 
+### run all tests
+
+`python manage.py test`
+
+
 ### generate/load the load test big csv file
 
-clean the DB like above, then generate the big file (~7 GB csv for 10million rows)
+clean the DB like above
 
-`python generate_load_test_data.py`
+adjust the number in generate_load_test_data.py to desired number of records.
+
+assuming in the /api/api path in terminal:
+
+`python photos/generate_load_test_data.py`
 
 Use the special data import script that drops to raw SQL and efficiently adds the huge dataset
 
@@ -80,10 +89,12 @@ Be sure to delete the generated CSV and sqlite DB when done.
 I tried with 500,000 rows and 10 million..
 
 500,000:  50-75ms response with 100 per page
-10,000,000:  
+10,000,000:  150-200ms response with 100 per page
 
-Try different sizes, but at 10 million rows, CSV ends up being 10 GB and the DB 15GB+
+(1 minute to generate the CSV if you do this...)
+(~2 mins to import that csv into the SQLite tables)
 
+Explore different data sizes, but at 10 million rows, CSV ends up being ~3 GB and the DB ~3GB
 
 
 

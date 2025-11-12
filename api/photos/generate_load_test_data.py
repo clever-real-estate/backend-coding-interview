@@ -2,7 +2,7 @@ import csv
 import random
 
 output_file = "photos_loadtest.csv"
-num_rows = 500_000
+num_rows = 10_000_000
 
 photographer_pool = [
     "Ryan Johnson",
@@ -14,7 +14,7 @@ photographer_pool = [
     "Hank",
     "Luna",
     "Tsubome",
-    "Freya"
+    "Freya",
 ]
 
 # Assign a unique photographer_id starting at 1
@@ -27,7 +27,7 @@ dummy_record = {
     "url": "https://www.pexels.com/photo/a-small-island-surrounded-by-trees-in-the-middle-of-a-lake-21751820/",
     "avg_color": "#333831",
     "src_original": "https://images.pexels.com/photos/21751820/pexels-photo-21751820.jpeg",
-    "alt": "A small island surrounded by trees in the middle of a lake"
+    "alt": "A small island surrounded by trees in the middle of a lake",
 }
 
 headers = [
@@ -40,13 +40,13 @@ headers = [
     "photographer_id",
     "avg_color",
     "src.original",
-    "alt"
+    "alt",
 ]
 
 with open(output_file, "w", newline="", encoding="utf-8") as csvfile:
     writer = csv.DictWriter(csvfile, fieldnames=headers)
     writer.writeheader()
-    
+
     for i in range(1, num_rows + 1):
         photographer = random.choice(photographer_pool)
         record = {

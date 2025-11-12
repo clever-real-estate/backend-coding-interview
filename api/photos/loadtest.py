@@ -1,7 +1,9 @@
-import sqlite3
 import csv
-from tqdm import tqdm
+import sqlite3
 import time
+
+from tqdm import tqdm
+
 
 def load_data(csv_path="photos_loadtest.csv", batch_size=100_000):
     start_time = time.time()
@@ -17,19 +19,22 @@ def load_data(csv_path="photos_loadtest.csv", batch_size=100_000):
             if pid not in photographer_map:
                 photographer_map[pid] = {
                     "id": pid,
-                    "pexels_id": pid, # duplicated ok, only testing load
+                    "pexels_id": pid,  # duplicated ok, only testing load
                     "name": r["photographer"],
-                    "url": r["photographer_url"]
+                    "url": r["photographer_url"],
                 }
 
     # bulk insert photographers
     print(photographer_map.values())
     photographers = list(photographer_map.values())
     conn.execute("BEGIN TRANSACTION;")
-    cur.executemany("""
+    cur.executemany(
+        """
         INSERT INTO photos_photographer (id, pexels_id, name, url)
         VALUES (:id, :pexels_id, :name, :url)
-    """, photographers)
+    """,
+        photographers,
+    )
     conn.commit()
     print(f"inserted {len(photographers)} photographers")
 
@@ -39,22 +44,25 @@ def load_data(csv_path="photos_loadtest.csv", batch_size=100_000):
         reader = list(csv.DictReader(csvfile))
         total_rows = len(reader)
         for r in tqdm(reader, total=total_rows, desc="Preparing photo rows"):
-            rows.append({
-                "pexels_id": int(r["id"]),
-                "width": int(r["width"]),
-                "height": int(r["height"]),
-                "url": r["url"],
-                "photographer_id": int(r["photographer_id"]),
-                "avg_color": r["avg_color"],
-                "src_original": r["src.original"],
-                "alt": r["alt"]
-            })
+            rows.append(
+                {
+                    "pexels_id": int(r["id"]),
+                    "width": int(r["width"]),
+                    "height": int(r["height"]),
+                    "url": r["url"],
+                    "photographer_id": int(r["photographer_id"]),
+                    "avg_color": r["avg_color"],
+                    "src_original": r["src.original"],
+                    "alt": r["alt"],
+                }
+            )
 
     # insert photos in batches
     conn.execute("BEGIN TRANSACTION;")
     for i in tqdm(range(0, len(rows), batch_size), desc="Inserting photos"):
-        batch = rows[i:i+batch_size]
-        cur.executemany(f"""
+        batch = rows[i : i + batch_size]
+        cur.executemany(
+            f"""
             INSERT INTO photos_photo (
                 pexels_id, width, height, url,
                 photographer_id, avg_color, src_original, alt,
@@ -64,7 +72,9 @@ def load_data(csv_path="photos_loadtest.csv", batch_size=100_000):
                 :photographer_id, :avg_color, :src_original, :alt,
                 CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
             )
-        """, batch)
+        """,
+            batch,
+        )
     conn.commit()
     conn.close()
 

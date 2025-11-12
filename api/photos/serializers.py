@@ -1,10 +1,12 @@
 from rest_framework import serializers
+
 from photos.models import Photo
+
 
 class PhotoSerializer(serializers.ModelSerializer):
     photographer = serializers.StringRelatedField(read_only=True)
     photographer_url = serializers.SerializerMethodField()
-    
+
     # method fields
     large2x = serializers.SerializerMethodField()
     large = serializers.SerializerMethodField()
@@ -63,4 +65,6 @@ class PhotoSerializer(serializers.ModelSerializer):
         return f"{obj.src_original}?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200"
 
     def get_tiny(self, obj):
-        return f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+        return (
+            f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+        )
