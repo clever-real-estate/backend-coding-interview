@@ -158,7 +158,7 @@ Explore different data sizes, but at 10 million rows, CSV ends up being ~3 GB an
 
 ### Developer note: Formatting and linters
 
-Black and isort are in the project. They could be configured to run automatically on saving files, but right now it needs to be run manually. Do this before commiting/PRs
+Black and isort are in the project. They could be configured to run automatically on saving files in your editor or in a pre-commit hook, but right now it needs to be run manually. Do this before commiting/PRs
 
 To format all files below the root of the project api/, CD to that api/ working path:
 
