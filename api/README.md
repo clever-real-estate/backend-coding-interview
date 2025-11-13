@@ -175,6 +175,7 @@ More error handling checking, manual testing of each endpoint and trying to brea
 
 More testing of edge cases or different scenarios in tests. I last minute added some behaviors for filter/search and tried to throw in test cases quickly.
 
+Missed adding tests to confirm that pagination works as expected but tested it manually (it does)
 
 Do some performance and load testing with 10 million rows and possibly multiple clients hitting the API simultaneously. Record results and use tools like django silk to profile where things are  slow to make improvements for larger scale data set.
 
