@@ -55,6 +55,17 @@ class PhotoSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at", "photographer"]
 
+    def to_representation(self, instance):
+        """allow including nested photographer, only when requested"""
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+
+        # if user requested nested photographer data
+        if request and "photographer_name" in request.query_params:
+            data["photographer"] = PhotographerSerializer(instance.photographer).data
+
+        return data
+
     def get_photographer_url(self, obj):
         if obj.photographer:
             return obj.photographer.url

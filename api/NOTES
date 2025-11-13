@@ -264,46 +264,49 @@ added black and isort to clean up code to match standards
 
 added a graphql like behavior package that I found to the serializer that I wanted to try out, lets to reduce the amount of data if you only need particular fields like:
 
-<EXAMPLE>
+http://localhost:8000/api/photos?fields=id,src_original,alt
+
+produces result like:
+
+
 
 
 
 
 X added pagination to list endpoint for preparation for more than 10 photos :)
 
-_ define how to setup users and make them admins or not, and how to generate an API token for them
+x define how to setup users and make them admins or not, and how to generate an API token for them
 
-_ secure the endpoints by Token and generate error handling logic
+x secure the endpoints by Token and generate error handling logic
 
 X define other API crud routes for photos only (not worried about photographers management for this project scope)
 
-_ normal api users -> can only read photos, filter, search etc on the list endpoint, other endpoints return errors (create/update/delete)
+x normal api users -> can only read photos, filter, search etc on the list endpoint, other endpoints return errors (create/update/delete)
 
-_ admin api users, can delete photos, can use all endpoints
+x admin api users, can delete photos, can use all endpoints
 
-_ ^^ write tests around these important security related cases
+x ^^ write tests around these important security related cases
 
-
-
-
-_ add some filtering, search capability to the list endpoint
-
-
-_ add a documentation tool, write documentation and the process to read and use it. 
-
-_ review and add polish/nice-to-haves
+x add a documentation tool, write documentation and the process to read and use it. 
 
 
 
+
+x  add some filtering, search capability to the list endpoint  (Didn't get to this... maybe before I submit tomorrow it should be a quick addition)
+
+_ review and add polish/nice-to-haves, mostly readme and documentation and talking about decisions made below...
 
 
 
 below are some written notes on my thoughts on further things I would do for productionizing the app:
 * No storing of any sensitive secrets in git repositort, use environment variables
-* separation of local dev/staging/prod configs
-* CORS headers settings and security for CSRF/etc.
-* api result caching
-* usage of things like cloudfare CDN or image caching specific services to this project needs
+* separation of local dev/staging/prod configs -> the local browsable api docs, should not be accessible outside of local dev environment.
+* CORS headers settings and security for CSRF/etc. if APIs will be called from a frontend, will be a must.
+* api result caching? not usually recommended, but could be considered
+* consider adding in a "good enough for mvp" versioning framework like /api/v1/photos,  /api/v1/photographers
+* filtering/search on the photos/photographers list endpoints
+* would go through Django Rest framework and look at things like features I'm not using, such as throttling/rate limits
+
 
 
 

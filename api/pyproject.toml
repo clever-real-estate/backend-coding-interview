@@ -1,7 +1,7 @@
 [tool.black]
 line-length = 88
-target-version = ["py38"] # Or your desired Python version
+target-version = ["py38"]
 
 [tool.isort]
 profile = "black"
-line_length = 88 # Match Black's line length for consistency
+line_length = 88

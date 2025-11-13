@@ -7,6 +7,9 @@
 api          # project root  (READMEs, gitignore, requirements.txt, cfg for linters, etc)
 api/api      # django app-wide configs (settings.py/urls.py, future home of staging/production configs, etc.)
 api/photos   # photos api app
+
+Generally you will want to always cd to the api project root to work with the django app, (running migrate commands, etc)
+
 ```
 
 
@@ -57,7 +60,7 @@ to test in postman:
 add a header: "Authorization"
 and its value: Token [pasted_token]
 
-### check that the app is runnable
+### run the development server
 `python manage.py runserver`
 
 test in browser/login at localhost:8000/admin with your superuser creds

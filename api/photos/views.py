@@ -1,5 +1,12 @@
+from django.db.models import Q
+
+from django_filters.rest_framework import DjangoFilterBackend
 from django_restql.mixins import DynamicFieldsMixin
-from rest_framework import viewsets, status
+
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
+
+from rest_framework import viewsets, permissions, filters, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
@@ -26,10 +33,14 @@ class PhotographerViewSet(viewsets.ReadOnlyModelViewSet):
 # using django-restql to minimize data returned if desired:
 # https://yezyilomo.github.io/django-restql/
 class PhotoViewSet(DynamicFieldsMixin, viewsets.ModelViewSet):
-    permission_classes = [IsStaffOrReadOnly]
     queryset = Photo.objects.all().select_related("photographer").order_by('id')
+    permission_classes = [IsStaffOrReadOnly]
     serializer_class = PhotoSerializer
     pagination_class = PhotoPagination
+
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['pexels_id', 'photographer__id', 'photographer__name', 'photographer__pexels_id']
+    search_fields = ['alt', 'photographer__name']
 
     def get_serializer(self, *args, **kwargs):
         """
@@ -49,15 +60,27 @@ class PhotoViewSet(DynamicFieldsMixin, viewsets.ModelViewSet):
         else:
             serializer.save()
 
+    def list(self, request, *args, **kwargs):
+        """
+        lists all photos with optional search and filters.
+        """
+        return super().list(request, *args, **kwargs)
+
     # I actually know that DRF can make this code more minimal/and "magic"
     # but I prefer to see each method written out like this:
     def create(self, request, *args, **kwargs):
+        """
+        creates a new photo
+        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
+        """
+        updates existing photos
+        """
         partial = kwargs.pop("partial", False)
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
