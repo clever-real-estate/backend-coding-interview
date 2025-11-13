@@ -1,6 +1,7 @@
-from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand
 from rest_framework.authtoken.models import Token
+
 
 class Command(BaseCommand):
     help = "Seed the database with two initial users and their tokens"

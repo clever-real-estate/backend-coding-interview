@@ -1,17 +1,17 @@
 import colorsys
 
-
 # not used,  -- could add search/filter based on average color by converting it to a category upon creation
 # hex code -> color field stored so it can be indexed and easily filtered
+
 
 def categorize_color(hex_color: str) -> str:
     """
     categorizes a hex color into one of:
     black, grey, white, red, orange, yellow, green, blue, pink, purple
     """
-    hex_color = hex_color.strip().lstrip('#')
+    hex_color = hex_color.strip().lstrip("#")
     if len(hex_color) == 3:
-        hex_color = ''.join([c*2 for c in hex_color])
+        hex_color = "".join([c * 2 for c in hex_color])
 
     # Convert to RGB 0–1 range
     r = int(hex_color[0:2], 16) / 255.0

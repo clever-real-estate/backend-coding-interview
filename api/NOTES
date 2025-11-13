@@ -299,14 +299,19 @@ _ review and add polish/nice-to-haves, mostly readme and documentation and talki
 
 
 below are some written notes on my thoughts on further things I would do for productionizing the app:
-* No storing of any sensitive secrets in git repositort, use environment variables
+* No storing of any sensitive secrets in git repository, use environment variables
 * separation of local dev/staging/prod configs -> the local browsable api docs, should not be accessible outside of local dev environment.
 * CORS headers settings and security for CSRF/etc. if APIs will be called from a frontend, will be a must.
 * api result caching? not usually recommended, but could be considered
 * consider adding in a "good enough for mvp" versioning framework like /api/v1/photos,  /api/v1/photographers
 * filtering/search on the photos/photographers list endpoints
 * would go through Django Rest framework and look at things like features I'm not using, such as throttling/rate limits
+docs note:    
+integer <int64> [ -9223372036854776000 .. 9223372036854776000 ]
 
+
+
+cleaning this up -- moved to other files... leaving this here for historical record
 
 
 

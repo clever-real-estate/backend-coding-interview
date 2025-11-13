@@ -1,7 +1,8 @@
-from django.test import TestCase
-from rest_framework.test import APIClient
-from rest_framework import status
 from django.contrib.auth.models import User
+from django.test import TestCase
+from rest_framework import status
+from rest_framework.test import APIClient
+
 from photos.models import Photo, Photographer
 
 
@@ -18,9 +19,7 @@ class PhotoAPITestCase(TestCase):
         )
 
         self.photographer = Photographer.objects.create(
-            name="Bob Ross",
-            pexels_id=12345,
-            url="https://pexels.com/@test"
+            name="Bob Ross", pexels_id=12345, url="https://pexels.com/@test"
         )
 
         self.photo = Photo.objects.create(
@@ -54,7 +53,9 @@ class PhotoAPITestCase(TestCase):
     def test_admin_can_update_photo(self):
         self.client.force_authenticate(user=self.admin_user)
         payload = {"alt": "Updated alt"}
-        response = self.client.patch(f"/api/photos/{self.photo.id}", payload, format="json")
+        response = self.client.patch(
+            f"/api/photos/{self.photo.id}", payload, format="json"
+        )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.photo.refresh_from_db()
         self.assertEqual(self.photo.alt, "Updated alt")
@@ -71,7 +72,6 @@ class PhotoAPITestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
 
-
     # Regular user tests
     def test_regular_user_can_list_photos(self):
         self.client.force_authenticate(user=self.general_user)
@@ -81,19 +81,21 @@ class PhotoAPITestCase(TestCase):
 
     def test_regular_user_can_search_photos(self):
         self.client.force_authenticate(user=self.general_user)
-        response = self.client.get("/api/photos?search=lake") # alt text
+        response = self.client.get("/api/photos?search=lake")  # alt text
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
 
     def test_regular_user_can_search_photos(self):
         self.client.force_authenticate(user=self.general_user)
-        response = self.client.get("/api/photos?search=bob") # photographer name
+        response = self.client.get("/api/photos?search=bob")  # photographer name
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
 
     def test_regular_user_can_filter_photos(self):
         self.client.force_authenticate(user=self.general_user)
-        response = self.client.get("/api/photos?photographer_id=1")  # pk id not pexels id
+        response = self.client.get(
+            "/api/photos?photographer_id=1"
+        )  # pk id not pexels id
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
 
@@ -102,7 +104,6 @@ class PhotoAPITestCase(TestCase):
         response = self.client.get("/api/photos?photographer__pexels_id=12345")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
-
 
     def test_regular_user_cannot_create_photo(self):
         self.client.force_authenticate(user=self.general_user)
@@ -121,18 +122,20 @@ class PhotoAPITestCase(TestCase):
         self.assertIn("detail", response.data)
         self.assertEqual(
             response.data.get("detail"),
-            "You do not have permission to perform this action."
+            "You do not have permission to perform this action.",
         )
 
     def test_regular_user_cannot_update_photo(self):
         self.client.force_authenticate(user=self.general_user)
         payload = {"alt": "Hacked alt"}
-        response = self.client.patch(f"/api/photos/{self.photo.id}", payload, format="json")
+        response = self.client.patch(
+            f"/api/photos/{self.photo.id}", payload, format="json"
+        )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn("detail", response.data)
         self.assertEqual(
             response.data.get("detail"),
-            "You do not have permission to perform this action."
+            "You do not have permission to perform this action.",
         )
 
     def test_regular_user_cannot_delete_photo(self):
@@ -142,7 +145,7 @@ class PhotoAPITestCase(TestCase):
         self.assertIn("detail", response.data)
         self.assertEqual(
             response.data.get("detail"),
-            "You do not have permission to perform this action."
+            "You do not have permission to perform this action.",
         )
 
     def test_regular_user_list_with_fields_param(self):
@@ -156,15 +159,13 @@ class PhotoAPITestCase(TestCase):
         self.assertNotIn("photographer", results[0])
         self.assertNotIn("photographer_url", results[0])
 
-
     # Unauthenticated access tests
 
     def test_cannot_access_photos_list(self):
         response = self.client.get("/api/photos")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(
-            response.data.get("detail"),
-            "Authentication credentials were not provided."
+            response.data.get("detail"), "Authentication credentials were not provided."
         )
 
     def test_no_token_cannot_create_photo(self):
@@ -181,23 +182,22 @@ class PhotoAPITestCase(TestCase):
         response = self.client.post("/api/photos", payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(
-            response.data.get("detail"),
-            "Authentication credentials were not provided."
+            response.data.get("detail"), "Authentication credentials were not provided."
         )
 
     def test_no_token_cannot_update_photo(self):
         payload = {"alt": "No token update"}
-        response = self.client.patch(f"/api/photos/{self.photo.id}", payload, format="json")
+        response = self.client.patch(
+            f"/api/photos/{self.photo.id}", payload, format="json"
+        )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(
-            response.data.get("detail"),
-            "Authentication credentials were not provided."
+            response.data.get("detail"), "Authentication credentials were not provided."
         )
 
     def test_no_token_cannot_delete_photo(self):
         response = self.client.delete(f"/api/photos/{self.photo.id}")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(
-            response.data.get("detail"),
-            "Authentication credentials were not provided."
+            response.data.get("detail"), "Authentication credentials were not provided."
         )

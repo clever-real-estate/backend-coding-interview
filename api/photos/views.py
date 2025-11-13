@@ -1,16 +1,13 @@
 from django.db.models import Q
-
 from django_filters.rest_framework import DjangoFilterBackend
 from django_restql.mixins import DynamicFieldsMixin
-
-from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
-
-from rest_framework import viewsets, permissions, filters, status
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework import filters, permissions, status, viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from .models import Photographer, Photo
+from .models import Photo, Photographer
 from .permissions import IsStaffOrReadOnly
 from .serializers import PhotographerSerializer, PhotoSerializer
 
@@ -25,6 +22,7 @@ class PhotographerViewSet(viewsets.ReadOnlyModelViewSet):
     """
     read-only endpoint for listing and retrieving photographers.
     """
+
     queryset = Photographer.objects.all()
     serializer_class = PhotographerSerializer
     permission_classes = [IsStaffOrReadOnly]
@@ -33,14 +31,19 @@ class PhotographerViewSet(viewsets.ReadOnlyModelViewSet):
 # using django-restql to minimize data returned if desired:
 # https://yezyilomo.github.io/django-restql/
 class PhotoViewSet(DynamicFieldsMixin, viewsets.ModelViewSet):
-    queryset = Photo.objects.all().select_related("photographer").order_by('id')
+    queryset = Photo.objects.all().select_related("photographer").order_by("id")
     permission_classes = [IsStaffOrReadOnly]
     serializer_class = PhotoSerializer
     pagination_class = PhotoPagination
 
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['pexels_id', 'photographer__id', 'photographer__name', 'photographer__pexels_id']
-    search_fields = ['alt', 'photographer__name']
+    filterset_fields = [
+        "pexels_id",
+        "photographer__id",
+        "photographer__name",
+        "photographer__pexels_id",
+    ]
+    search_fields = ["alt", "photographer__name"]
 
     def get_serializer(self, *args, **kwargs):
         """

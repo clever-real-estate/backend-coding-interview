@@ -1,5 +1,6 @@
 from django_restql.mixins import DynamicFieldsMixin
 from rest_framework import serializers
+
 from photos.models import Photo, Photographer
 
 
@@ -14,12 +15,11 @@ class PhotographerSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
         read_only_fields = ["id"]
 
 
-
 class PhotoSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
     photographer = serializers.PrimaryKeyRelatedField(
         queryset=Photographer.objects.all(),
         required=True,
-        help_text="ID of the photographer who owns this photo"
+        help_text="ID of the photographer who owns this photo",
     )
 
     # method fields
@@ -90,4 +90,6 @@ class PhotoSerializer(DynamicFieldsMixin, serializers.ModelSerializer):
         return f"{obj.src_original}?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200"
 
     def get_tiny(self, obj):
-        return f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+        return (
+            f"{obj.src_original}?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+        )

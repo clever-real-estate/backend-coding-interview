@@ -1,4 +1,5 @@
-from rest_framework.permissions import IsAdminUser, SAFE_METHODS, BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAdminUser
+
 
 class IsStaffOrReadOnly(BasePermission):
     """
@@ -6,6 +7,7 @@ class IsStaffOrReadOnly(BasePermission):
     - Read (GET, HEAD, OPTIONS) allowed for regular user or staff
     - Write (POST, PUT, PATCH, DELETE) allowed only for staff users
     """
+
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS and request.user.is_authenticated:
             return True
