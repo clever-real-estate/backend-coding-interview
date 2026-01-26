@@ -1,5 +1,8 @@
 # .gitignore from http://git-scm.com/docs/gitignore
 
+# ignore my sqlite database
+db.sqlite3
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
