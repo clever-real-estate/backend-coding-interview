@@ -4,7 +4,7 @@ from rest_framework import serializers
 class PhotoSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Photo
-        fields = [ "id",
+        fields = [ "origional_id",
                    "url",
                    "width",
                    "height", 
@@ -25,5 +25,5 @@ class PhotoSerializer(serializers.HyperlinkedModelSerializer):
 class PhotographerSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Photographer
-        fields = ["url", "name", "id"]
+        fields = ["url", "name", "origional_id"]
 
