@@ -6,8 +6,10 @@ from django.db import models
 class Photographer(models.Model):
     name = models.CharField(max_length=200)
     url = models.CharField(max_length=200)
+    origional_id = models.BigIntegerField()
 
 class Photo(models.Model):
+    origional_id = models.BigIntegerField()
     width = models.IntegerField()
     height = models.IntegerField()
     photographer = models.ForeignKey(Photographer,on_delete=models.RESTRICT)

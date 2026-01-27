@@ -27,7 +27,6 @@ import photos.urls
 # Additionally, we include login URLs for the browsable API.
 urlpatterns = [
     path('photos/', include(photos.urls)),
-    path('api-auth/', include('rest_framework.urls', namespace='rest_framework'))
 ]
 
 
