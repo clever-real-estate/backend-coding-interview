@@ -4,19 +4,20 @@ from rest_framework import serializers
 class PhotoSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Photo
-        fields = [ "url",
+        fields = [ "id",
+                   "url",
                    "width",
                    "height", 
                    "photographer", 
                    "avg_color", 
-                   "src.original", 
-                   "src.large2x", 
-                   "src.large", 
-                   "src.medium", 
-                   "src.small", 
-                   "src.portrait", 
-                   "src.landscape", 
-                   "src.tiny", 
+                   "original_url",  # "src.original", 
+                   "large2x_url",  # "src.large2x", 
+                   "large_url",  # "src.large", 
+                   "medium_url",  # "src.medium", 
+                   "small_url",  # "src.small", 
+                   "portrait_url",  # "src.portrait", 
+                   "landscape_url",  # "src.landscape", 
+                   "tiny_url",  # "src.tiny", 
                    "alt", 
         ]
 
@@ -24,5 +25,5 @@ class PhotoSerializer(serializers.HyperlinkedModelSerializer):
 class PhotographerSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Photographer
-        fields = ["url", "name"]
+        fields = ["url", "name", "id"]
 

@@ -10,8 +10,9 @@ class Photographer(models.Model):
 
 class Photo(models.Model):
     origional_id = models.BigIntegerField()
-    width = models.IntegerField()
     height = models.IntegerField()
+    width = models.IntegerField()
+    url = models.CharField(max_length=200)
     photographer = models.ForeignKey(Photographer,on_delete=models.RESTRICT)
     avg_color = models.CharField(max_length=10)
     original_url = models.CharField(max_length=200)

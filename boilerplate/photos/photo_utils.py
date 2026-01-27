@@ -2,8 +2,8 @@ from photos.models import Photo, Photographer
 import photos.photographer_utils
 
 def create(origional_id:int,
-    width:int,
     height:int,
+    width:int,
     url:str,
     photographer_name:str,
     photographer_url:str,
@@ -22,8 +22,9 @@ def create(origional_id:int,
 
     photo = Photo(
         origional_id = origional_id,
-        width = width,
         height = height,
+        width = width,
+        url = url,
         photographer = photographer,
         avg_color = avg_color,
         original_url = url,
