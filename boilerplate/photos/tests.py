@@ -48,14 +48,34 @@ class PhotoApiTest(TestCase):
         self.client.login(**self.auth_args)
 
     def test_photo_url_get_photo_by_id(self):
-        photo1 = Photo.objects.first()
-        url = "/photos/photos/{}/".format(photo1.id)
+        photo = Photo.objects.first()
+        url = "/photos/photos/{}/".format(photo.id)
         response = self.client.get(url)
-        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo1.id))
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo.id))
+
+    def test_photo_url_delete_photo_by_id(self):
+        photo = Photo.objects.first()
+        url = "/photos/photos/{}/".format(photo.id)
+        response = self.client.get(url)
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo.id))
+        response = self.client.delete(url)
+        self.assertGreaterEqual(response.status_code, 200, 'failed to delete photo id {}'.format(photo.id))
+        self.assertLess(response.status_code, 300, 'failed to delete photo id {}'.format(photo.id))
+        response = self.client.get(url)
+        self.assertEqual(404, response.status_code, 'shoild fail to find photo id {}'.format(photo.id))
 
     def test_photo_url_get_photographer_by_id(self):
         photographer = Photographer.objects.first()
         url = "/photos/photographers/{}/".format(photographer.id)
         response = self.client.get(url)
         self.assertEqual(200, response.status_code, 'failed to find photographer id {}'.format(photographer.id))
+     
+
+    def test_photo_url_May_not_delete_photographer_by_id(self):
+        photographer = Photographer.objects.first()
+        url = "/photos/photographers/{}/".format(photographer.id)
+        response = self.client.get(url)
+        self.assertEqual(200, response.status_code, 'failed to find photographer id {}'.format(photographer.id))
+        response = self.client.delete(url)
+        self.assertEqual(405, response.status_code, 'should refuse to delete photographer id {}'.format(photographer.id))
      

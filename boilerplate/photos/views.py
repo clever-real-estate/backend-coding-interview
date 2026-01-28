@@ -13,15 +13,15 @@ class PhotoViewSet(viewsets.ModelViewSet):
     API endpoint that allows users to be viewed or edited.
     """
 
-    queryset = Photo.objects.all().order_by("-id")
+    queryset = Photo.objects.all().order_by("id")
     serializer_class = PhotoSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-class PhotographerViewSet(viewsets.ModelViewSet):
+class PhotographerViewSet(viewsets.ReadOnlyModelViewSet):
     """
     API endpoint that allows groups to be viewed or edited.
     """
 
-    queryset = Photographer.objects.all().order_by("name")
+    queryset = Photographer.objects.all().order_by("id")
     serializer_class = PhotographerSerializer
     permission_classes = [permissions.IsAuthenticated]
