@@ -66,6 +66,17 @@ class PhotoApiTest(TestCase):
         response = self.client.get(url)
         self.assertEqual(404, response.status_code, 'shoild fail to find photo id {}'.format(photo.id))
 
+    def test_photo_patch_photo_by_id(self):
+        photo = Photo.objects.last()
+        url = "/photos/photos/{}/".format(photo.id)
+        response = self.client.get(url)
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo.id))
+        new_photo = { 'width': photo.width * 2}
+        response = self.client.patch(url, new_photo, content_type='application/json')
+        self.assertGreaterEqual(response.status_code, 200, 'failed to patch photo id {}'.format(photo.id))
+        patched_photo = Photo.objects.last()
+        self.assertNotEqual(photo.width, patched_photo.width,'failed to update width photo id {}'.format(photo.id))
+
     def test_photo_create(self):
     
         new_photo = {}
@@ -80,6 +91,8 @@ class PhotoApiTest(TestCase):
         response = self.client.post(url, new_photo, content_type='application/json')
         self.assertGreaterEqual(response.status_code, 200, 'failed to create photo id {}'.format(new_photo['id']))
         self.assertLess(response.status_code, 300, 'failed to create photo id {}'.format(new_photo['id']))
+        response = self.client.get(url + '{}/'.format(new_photo['id']))
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(new_photo['id']))
 
     def test_photo_url_get_photographer_by_id(self):
         photographer = Photographer.objects.first()
