@@ -1,0 +1,55 @@
+1. **Working API** with clear setup instructions
+   *** for a linux cli ***
+   - get the code
+   - go to the code directory
+   - create and activate a python virtual environment with venv using python 3.12 or greater
+     python3.12 -m venv venv
+     . ./venv/bin/activate
+   - install the requirements
+     pip install -r requirements.txt
+   - go to the boilerplate directory
+   - create the database and tables
+     python manage.py migrate
+   - import the photos
+     python manage.py import
+   - run the server
+     python manage.py runserver
+     # if your port 8000 is busy, select a different port with the optional port argument
+     # ex "python manage.py runserver 8001"
+   - visit the page with you favorite browser
+     google-chrome --new_window http://127.0.0.1:8000/photos/
+
+2. **API Documentation** explaining available endpoints and how to use them
+   see schema.yaml
+
+3. **Tests** demonstrating your testing approach
+   see boilerplate/photos/tests.py
+
+4. **README** that explains:
+   - Architecture decisions and trade-offs you made
+     - I went with Django because I know that.
+     - I used a popular rest framework because I know clever people like rest.
+     - I used an api documentation tool recommended by the rest frame work
+     - I decided on two tables, photo and photographers. I didn't bother with fancy handling for the source urls.
+     - Using user provided ids in an internal base seems wrong so initially I tried to design around that. Too much work for this exorcize.
+   - What features you implemented and why you prioritized them
+     - I did a command line import first since I like to have test data.
+     - I did auth next because that came baked in.
+     - I did the rest operators in the order (get, delete, post, patch) since seemed logical
+     - I make some additions to allow an assortment of input formats and field names to keep tests simple
+
+   - How to run the application and tests
+     - See above for instructions how to run.
+     - The tests can be run with the python virtual environment in the same directory as the server.
+       python manage.py test photos
+
+   - What you would add/change with more time
+     - I'd get a clear understanding of what where we're trying to accomplish here. Pexels has a functioning api, https://www.pexels.com/api/documentation/, is there a reason we aren't using that?
+     - I'd store average color as a series of integers. Brightness (red + blue + green)/3, red, blue, and green to find nearby average colors
+     - The src urls are the original url plus optional arguments. I'd keep track of the default values for each image size and only store exceptions.
+     - There can always be more tests
+
+   - Any assumptions you made
+     - I assumed anything was fair game.
+     - I just made photographers read only instead of trying to get the serialization to where I was happy.
+
