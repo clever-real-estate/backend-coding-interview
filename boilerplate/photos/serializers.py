@@ -5,9 +5,9 @@ class PhotoSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Photo
         fields = [ "id",
-                   "url",
                    "width",
                    "height", 
+                   "url",
                    "photographer", 
                    "avg_color", 
                    "original_url",  # "src.original", 
