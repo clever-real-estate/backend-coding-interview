@@ -8,7 +8,7 @@ class Command(BaseCommand):
     help = "import photo meta data"
 
     def handle(self, *args, **options):
-        arg_names = ['id', 'width', 'height', 'url', 'photographer_name', 'photographer_url', 'photographer_id', 'avg_color', 'origional_url', 'large2x_url', 'large_url', 'medium_url', 'small_url', 'portrait_url', 'landscape_url', 'tiny_url', 'alt']
+        # arg_names = ['id', 'width', 'height', 'url', 'photographer_name', 'photographer_url', 'photographer_id', 'avg_color', 'original_url', 'large2x_url', 'large_url', 'medium_url', 'small_url', 'portrait_url', 'landscape_url', 'tiny_url', 'alt']
         field_names = []
 
         counted = 0
@@ -19,7 +19,7 @@ class Command(BaseCommand):
                     field_names = row
                 else:
                     args = {}
-                    for arg_name, arg in zip(arg_names, row):
+                    for arg_name, arg in zip(Photo.arg_names, row):
                         args[arg_name] = arg
                              
                     try:

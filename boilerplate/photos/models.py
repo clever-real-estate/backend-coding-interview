@@ -9,6 +9,7 @@ class Photographer(models.Model):
     id = models.BigIntegerField(unique=True, primary_key=True)
 
 class Photo(models.Model):
+    arg_names = ['id', 'width', 'height', 'url', 'photographer_name', 'photographer_url', 'photographer_id', 'avg_color', 'original_url', 'large2x_url', 'large_url', 'medium_url', 'small_url', 'portrait_url', 'landscape_url', 'tiny_url', 'alt']
     id = models.BigIntegerField(unique=True, primary_key=True)
     width = models.IntegerField()
     height = models.IntegerField()

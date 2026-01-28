@@ -1,8 +1,10 @@
 from django.test import TestCase, Client
-from photos.models import Photo, Photographer
 from io import StringIO
 from django.core.management import call_command
 from django.contrib.auth.models import User
+
+from photos.models import Photo, Photographer
+from photos.new_photo_data import PhotoData
 
 # Create your tests here.
 
@@ -64,12 +66,26 @@ class PhotoApiTest(TestCase):
         response = self.client.get(url)
         self.assertEqual(404, response.status_code, 'shoild fail to find photo id {}'.format(photo.id))
 
+    def test_photo_create(self):
+    
+        new_photo = {}
+        for (key, val) in PhotoData.items():
+            if key != 'src':
+                new_photo[key] = val
+            else:
+                for (kind, link) in val.items():
+                   new_photo[kind + "_url"] = link
+
+        url = "/photos/photos/"
+        response = self.client.post(url, new_photo, content_type='application/json')
+        self.assertGreaterEqual(response.status_code, 200, 'failed to create photo id {}'.format(new_photo['id']))
+        self.assertLess(response.status_code, 300, 'failed to create photo id {}'.format(new_photo['id']))
+
     def test_photo_url_get_photographer_by_id(self):
         photographer = Photographer.objects.first()
         url = "/photos/photographers/{}/".format(photographer.id)
         response = self.client.get(url)
         self.assertEqual(200, response.status_code, 'failed to find photographer id {}'.format(photographer.id))
-     
 
     def test_photo_url_May_not_delete_photographer_by_id(self):
         photographer = Photographer.objects.first()
