@@ -4,12 +4,12 @@ from django.db import models
 # id,width,height,url,photographer,photographer_url,photographer_id,avg_color,src.original,src.large2x,src.large,src.medium,src.small,src.portrait,src.landscape,src.tiny,alt
 
 class Photographer(models.Model):
+    id = models.BigIntegerField(unique=True, primary_key=True)
     name = models.CharField(max_length=200, unique=True)
     url = models.CharField(max_length=200, unique=True)
-    origional_id = models.BigIntegerField(unique=True)
 
 class Photo(models.Model):
-    origional_id = models.BigIntegerField(unique=True)
+    id = models.BigIntegerField(unique=True, primary_key=True)
     height = models.IntegerField()
     width = models.IntegerField()
     url = models.CharField(max_length=200,unique=True)

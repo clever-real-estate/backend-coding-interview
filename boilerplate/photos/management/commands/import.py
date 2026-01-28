@@ -10,9 +10,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         arg_names = ['id', 'height', 'width', 'url', 'photographer_name', 'photographer_url', 'photographer_id', 'avg_color', 'large2x_url', 'large_url', 'medium_url', 'small_url', 'portrait_url', 'landscape_url', 'tiny_url', 'alt']
         field_names = []
-        replace = { 'id':'origional_id',
-            'photographer_id':'origional_photographer_id',
-        }
 
         counted = 0
         with open('../photos.csv') as csvfile:
@@ -23,8 +20,6 @@ class Command(BaseCommand):
                 else:
                     args = {}
                     for arg_name, arg in zip(arg_names, row):
-                        if arg_name in replace:
-                            arg_name = replace[arg_name]
                         args[arg_name] = arg
                              
                     try:

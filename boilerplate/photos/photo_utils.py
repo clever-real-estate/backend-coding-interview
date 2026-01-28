@@ -1,13 +1,13 @@
 from photos.models import Photo, Photographer
 import photos.photographer_utils
 
-def create(origional_id:int,
+def create(id:int,
     height:int,
     width:int,
     url:str,
     photographer_name:str,
     photographer_url:str,
-    origional_photographer_id:int,
+    photographer_id:int,
     avg_color:int,
     large2x_url:str,
     large_url:str,
@@ -18,10 +18,10 @@ def create(origional_id:int,
     tiny_url:str,
     alt:str)->Photo:
 
-    photographer = photos.photographer_utils.create(photographer_name, photographer_url, origional_photographer_id)
+    photographer = photos.photographer_utils.create(photographer_name, photographer_url, photographer_id)
 
     photo = Photo(
-        origional_id = origional_id,
+        id = id,
         height = height,
         width = width,
         url = url,

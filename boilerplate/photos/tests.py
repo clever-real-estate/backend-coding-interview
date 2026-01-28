@@ -47,15 +47,15 @@ class PhotoApiTest(TestCase):
         self.user.save()
         self.client.login(**self.auth_args)
 
-    def test_photo_url_get_photo_by_origional_id(self):
+    def test_photo_url_get_photo_by_id(self):
         photo1 = Photo.objects.first()
-        url = "/photos/photos/{}/".format(photo1.origional_id)
+        url = "/photos/photos/{}/".format(photo1.id)
         response = self.client.get(url)
-        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo1.origional_id))
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(photo1.id))
 
-    def test_photo_url_get_photographer_by_origional_id(self):
+    def test_photo_url_get_photographer_by_id(self):
         photographer = Photographer.objects.first()
-        url = "/photos/photographers/{}/".format(photographer.origional_id)
+        url = "/photos/photographers/{}/".format(photographer.id)
         response = self.client.get(url)
-        self.assertEqual(200, response.status_code, 'failed to find photographer id {}'.format(photographer.origional_id))
+        self.assertEqual(200, response.status_code, 'failed to find photographer id {}'.format(photographer.id))
      
