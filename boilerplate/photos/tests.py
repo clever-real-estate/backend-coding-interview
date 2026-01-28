@@ -94,6 +94,28 @@ class PhotoApiTest(TestCase):
         response = self.client.get(url + '{}/'.format(new_photo['id']))
         self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(new_photo['id']))
 
+    def test_photo_create_with_photographer_id(self):
+    
+        new_photo = {}
+        photographer = Photographer.objects.last()
+        for (key, val) in PhotoData.items():
+            if key != 'src':
+                if 'photographer' in key:
+                    continue
+                new_photo[key] = val
+            else:
+                for (kind, link) in val.items():
+                   new_photo[kind + "_url"] = link
+
+        new_photo['photographer'] = photographer.id
+        url = "/photos/photos/"
+        response = self.client.post(url, new_photo, content_type='application/json')
+        self.assertGreaterEqual(response.status_code, 200, 'failed to create photo id {}'.format(new_photo['id']))
+        self.assertLess(response.status_code, 300, 'failed to create photo id {}'.format(new_photo['id']))
+        response = self.client.get(url + '{}/'.format(new_photo['id']))
+        self.assertEqual(200, response.status_code, 'failed to find photo id {}'.format(new_photo['id']))
+
+
     def test_photo_url_get_photographer_by_id(self):
         photographer = Photographer.objects.first()
         url = "/photos/photographers/{}/".format(photographer.id)

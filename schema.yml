@@ -1,0 +1,366 @@
+openapi: 3.0.3
+info:
+  title: ''
+  version: 0.0.0
+paths:
+  /photos/photographers/:
+    get:
+      operationId: photographers_list
+      description: API endpoint that allows photographers to be viewed
+      tags:
+      - photographers
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photographer'
+          description: ''
+  /photos/photographers/{id}/:
+    get:
+      operationId: photographers_retrieve
+      description: API endpoint that allows photographers to be viewed
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description: A unique value identifying this photographer.
+        required: true
+      tags:
+      - photographers
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photographer'
+          description: ''
+  /photos/photos/:
+    get:
+      operationId: photos_list
+      description: API endpoint that allows photos to be viewed or edited.
+      tags:
+      - photos
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
+          description: ''
+    post:
+      operationId: photos_create
+      description: API endpoint that allows photos to be viewed or edited.
+      tags:
+      - photos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Photo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Photo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Photo'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+  /photos/photos/{id}/:
+    get:
+      operationId: photos_retrieve
+      description: API endpoint that allows photos to be viewed or edited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description: A unique value identifying this photo.
+        required: true
+      tags:
+      - photos
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    put:
+      operationId: photos_update
+      description: API endpoint that allows photos to be viewed or edited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description: A unique value identifying this photo.
+        required: true
+      tags:
+      - photos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Photo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Photo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Photo'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    patch:
+      operationId: photos_partial_update
+      description: API endpoint that allows photos to be viewed or edited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description: A unique value identifying this photo.
+        required: true
+      tags:
+      - photos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPhoto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPhoto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPhoto'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    delete:
+      operationId: photos_destroy
+      description: API endpoint that allows photos to be viewed or edited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        description: A unique value identifying this photo.
+        required: true
+      tags:
+      - photos
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    PatchedPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        width:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        height:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        url:
+          type: string
+          maxLength: 200
+        photographer:
+          type: string
+          format: uri
+        avg_color:
+          type: string
+          maxLength: 10
+        original_url:
+          type: string
+          maxLength: 200
+        large2x_url:
+          type: string
+          maxLength: 200
+        large_url:
+          type: string
+          maxLength: 200
+        medium_url:
+          type: string
+          maxLength: 200
+        small_url:
+          type: string
+          maxLength: 200
+        portrait_url:
+          type: string
+          maxLength: 200
+        landscape_url:
+          type: string
+          maxLength: 200
+        tiny_url:
+          type: string
+          maxLength: 200
+        alt:
+          type: string
+          maxLength: 200
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        width:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        height:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        url:
+          type: string
+          maxLength: 200
+        photographer:
+          type: string
+          format: uri
+        avg_color:
+          type: string
+          maxLength: 10
+        original_url:
+          type: string
+          maxLength: 200
+        large2x_url:
+          type: string
+          maxLength: 200
+        large_url:
+          type: string
+          maxLength: 200
+        medium_url:
+          type: string
+          maxLength: 200
+        small_url:
+          type: string
+          maxLength: 200
+        portrait_url:
+          type: string
+          maxLength: 200
+        landscape_url:
+          type: string
+          maxLength: 200
+        tiny_url:
+          type: string
+          maxLength: 200
+        alt:
+          type: string
+          maxLength: 200
+      required:
+      - alt
+      - avg_color
+      - height
+      - id
+      - landscape_url
+      - large2x_url
+      - large_url
+      - medium_url
+      - original_url
+      - photographer
+      - portrait_url
+      - small_url
+      - tiny_url
+      - url
+      - width
+    Photographer:
+      type: object
+      properties:
+        url:
+          type: string
+          maxLength: 200
+        name:
+          type: string
+          maxLength: 200
+        id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+      required:
+      - id
+      - name
+      - url
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
