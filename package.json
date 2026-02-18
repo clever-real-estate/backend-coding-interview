@@ -18,12 +18,18 @@
     "format": "npx prettier . --write"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "@prisma/adapter-pg": "^7.4.0",
+    "@prisma/client": "^7.4.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "pg": "^8.18.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^25.2.3",
+    "@types/pg": "^8.16.0",
     "prettier": "^3.8.1",
+    "prisma": "^7.4.0",
     "typescript": "^5.9.3"
   }
 }
