@@ -1,0 +1,28 @@
+{
+  "name": "backend-coding-interview",
+  "version": "1.0.0",
+  "homepage": "https://github.com/jakeEspinosa/backend-coding-interview#readme",
+  "bugs": {
+    "url": "https://github.com/jakeEspinosa/backend-coding-interview/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jakeEspinosa/backend-coding-interview.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "prod": "tsc && node --env-file=.env ./dist/app.js",
+    "format": "npx prettier . --write"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "typescript": "^5.9.3"
+  }
+}
