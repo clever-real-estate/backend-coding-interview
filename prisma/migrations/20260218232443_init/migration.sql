@@ -6,8 +6,8 @@ CREATE TABLE "Photo" (
     "height" INTEGER NOT NULL,
     "url" TEXT NOT NULL,
     "photographer" TEXT NOT NULL,
-    "photographer_url" TEXT NOT NULL,
-    "photographer_id" INTEGER NOT NULL,
+    "photographerUrl" TEXT NOT NULL,
+    "photographerId" INTEGER NOT NULL,
     "alt" TEXT NOT NULL,
 
     CONSTRAINT "Photo_pkey" PRIMARY KEY ("id")

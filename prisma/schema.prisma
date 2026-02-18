@@ -20,7 +20,7 @@ model Photo {
   height Int
   url String
   photographer String
-  photographer_url String
-  photographer_id Int
+  photographerUrl String
+  photographerId Int
   alt String
 }
