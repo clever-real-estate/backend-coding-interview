@@ -6,8 +6,11 @@ import {
   updatePhoto,
   deletePhoto,
 } from "../controllers/photo.controller";
+import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = Router();
+
+router.use(authMiddleware);
 
 router.post("/", createPhoto);
 

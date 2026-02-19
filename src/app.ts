@@ -2,7 +2,7 @@ import express from "express";
 import type { Request, Response, Express } from "express";
 import routes from "./routes/index";
 
-const PORT = process.env.SERVER_PORT;
+const PORT = process.env.SERVER_PORT || 3000;
 
 const app: Express = express();
 
