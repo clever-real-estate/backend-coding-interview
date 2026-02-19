@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { AuthRequest } from "../middleware/authMiddleware";
 import {
   createPhotoRepo,
   PRISMA_RECORD_NOT_FOUND_ERROR,
@@ -7,7 +8,9 @@ import { prisma } from "../util/prisma";
 
 const photoService = createPhotoRepo(prisma);
 
-export const createPhoto = async (req: Request, res: Response) => {
+export const createPhoto = async (req: AuthRequest, res: Response) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
   const {
     externalId,
     width,
@@ -42,6 +45,7 @@ export const createPhoto = async (req: Request, res: Response) => {
       photographerUrl,
       photographerId: Number(photographerId),
       alt,
+      userId: req.user.id,
     });
 
     return res.status(201).json(photo);
@@ -77,7 +81,9 @@ export const getPhotoById = async (req: Request, res: Response) => {
   }
 };
 
-export const updatePhoto = async (req: Request, res: Response) => {
+export const updatePhoto = async (req: AuthRequest, res: Response) => {
+  if (!req.user) return res.status(403).json({ error: "Unauthorized" });
+
   const id = Number(req.params.id);
 
   const {
@@ -105,18 +111,27 @@ export const updatePhoto = async (req: Request, res: Response) => {
   }
 
   try {
-    const photo = await photoService.update(id, {
-      externalId: Number(externalId),
-      width: Number(width),
-      height: Number(height),
-      url,
-      photographer,
-      photographerUrl,
-      photographerId: Number(photographerId),
-      alt,
-    });
+    const photo = await photoService.getById(id);
 
-    return res.json(photo);
+    if (!photo)
+      return res.status(404).json({ error: `Photo #${id} not found` });
+
+    if (photo.userId === req.user.id) {
+      const modifiedPhoto = await photoService.update(id, {
+        externalId: Number(externalId),
+        width: Number(width),
+        height: Number(height),
+        url,
+        photographer,
+        photographerUrl,
+        photographerId: Number(photographerId),
+        alt,
+      });
+
+      return res.json(modifiedPhoto);
+    }
+
+    return res.status(403).json({ error: "Unauthorized" });
   } catch (error: any) {
     if (error?.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
       return res.status(404).json({ error: `Photo #${id} not found` });
@@ -126,12 +141,23 @@ export const updatePhoto = async (req: Request, res: Response) => {
   }
 };
 
-export const deletePhoto = async (req: Request, res: Response) => {
+export const deletePhoto = async (req: AuthRequest, res: Response) => {
+  if (!req.user) return res.status(403).json({ error: "Unauthorized" });
+
   const id = Number(req.params.id);
 
   try {
-    await photoService.delete(id);
-    return res.status(204).send();
+    const photo = await photoService.getById(id);
+
+    if (!photo)
+      return res.status(404).json({ error: `Photo #${id} not found` });
+
+    if (photo.userId === req.user.id) {
+      await photoService.delete(id);
+      return res.status(204).send();
+    }
+
+    return res.status(403).json({ error: "Unauthorized" });
   } catch (error: any) {
     if (error?.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
       return res.status(404).json({ error: `Photo #${id} not found` });

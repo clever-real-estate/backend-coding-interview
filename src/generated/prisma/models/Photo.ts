@@ -32,6 +32,7 @@ export type PhotoAvgAggregateOutputType = {
   width: number | null
   height: number | null
   photographerId: number | null
+  userId: number | null
 }
 
 export type PhotoSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type PhotoSumAggregateOutputType = {
   width: number | null
   height: number | null
   photographerId: number | null
+  userId: number | null
 }
 
 export type PhotoMinAggregateOutputType = {
@@ -52,6 +54,7 @@ export type PhotoMinAggregateOutputType = {
   photographerUrl: string | null
   photographerId: number | null
   alt: string | null
+  userId: number | null
 }
 
 export type PhotoMaxAggregateOutputType = {
@@ -64,6 +67,7 @@ export type PhotoMaxAggregateOutputType = {
   photographerUrl: string | null
   photographerId: number | null
   alt: string | null
+  userId: number | null
 }
 
 export type PhotoCountAggregateOutputType = {
@@ -76,6 +80,7 @@ export type PhotoCountAggregateOutputType = {
   photographerUrl: number
   photographerId: number
   alt: number
+  userId: number
   _all: number
 }
 
@@ -86,6 +91,7 @@ export type PhotoAvgAggregateInputType = {
   width?: true
   height?: true
   photographerId?: true
+  userId?: true
 }
 
 export type PhotoSumAggregateInputType = {
@@ -94,6 +100,7 @@ export type PhotoSumAggregateInputType = {
   width?: true
   height?: true
   photographerId?: true
+  userId?: true
 }
 
 export type PhotoMinAggregateInputType = {
@@ -106,6 +113,7 @@ export type PhotoMinAggregateInputType = {
   photographerUrl?: true
   photographerId?: true
   alt?: true
+  userId?: true
 }
 
 export type PhotoMaxAggregateInputType = {
@@ -118,6 +126,7 @@ export type PhotoMaxAggregateInputType = {
   photographerUrl?: true
   photographerId?: true
   alt?: true
+  userId?: true
 }
 
 export type PhotoCountAggregateInputType = {
@@ -130,6 +139,7 @@ export type PhotoCountAggregateInputType = {
   photographerUrl?: true
   photographerId?: true
   alt?: true
+  userId?: true
   _all?: true
 }
 
@@ -229,6 +239,7 @@ export type PhotoGroupByOutputType = {
   photographerUrl: string
   photographerId: number
   alt: string
+  userId: number
   _count: PhotoCountAggregateOutputType | null
   _avg: PhotoAvgAggregateOutputType | null
   _sum: PhotoSumAggregateOutputType | null
@@ -264,6 +275,8 @@ export type PhotoWhereInput = {
   photographerUrl?: Prisma.StringFilter<"Photo"> | string
   photographerId?: Prisma.IntFilter<"Photo"> | number
   alt?: Prisma.StringFilter<"Photo"> | string
+  userId?: Prisma.IntFilter<"Photo"> | number
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type PhotoOrderByWithRelationInput = {
@@ -276,6 +289,8 @@ export type PhotoOrderByWithRelationInput = {
   photographerUrl?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type PhotoWhereUniqueInput = Prisma.AtLeast<{
@@ -291,6 +306,8 @@ export type PhotoWhereUniqueInput = Prisma.AtLeast<{
   photographerUrl?: Prisma.StringFilter<"Photo"> | string
   photographerId?: Prisma.IntFilter<"Photo"> | number
   alt?: Prisma.StringFilter<"Photo"> | string
+  userId?: Prisma.IntFilter<"Photo"> | number
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "externalId">
 
 export type PhotoOrderByWithAggregationInput = {
@@ -303,6 +320,7 @@ export type PhotoOrderByWithAggregationInput = {
   photographerUrl?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   _count?: Prisma.PhotoCountOrderByAggregateInput
   _avg?: Prisma.PhotoAvgOrderByAggregateInput
   _max?: Prisma.PhotoMaxOrderByAggregateInput
@@ -323,6 +341,7 @@ export type PhotoScalarWhereWithAggregatesInput = {
   photographerUrl?: Prisma.StringWithAggregatesFilter<"Photo"> | string
   photographerId?: Prisma.IntWithAggregatesFilter<"Photo"> | number
   alt?: Prisma.StringWithAggregatesFilter<"Photo"> | string
+  userId?: Prisma.IntWithAggregatesFilter<"Photo"> | number
 }
 
 export type PhotoCreateInput = {
@@ -334,6 +353,7 @@ export type PhotoCreateInput = {
   photographerUrl: string
   photographerId: number
   alt: string
+  user?: Prisma.UserCreateNestedOneWithoutPhotosInput
 }
 
 export type PhotoUncheckedCreateInput = {
@@ -346,6 +366,7 @@ export type PhotoUncheckedCreateInput = {
   photographerUrl: string
   photographerId: number
   alt: string
+  userId?: number
 }
 
 export type PhotoUpdateInput = {
@@ -357,6 +378,7 @@ export type PhotoUpdateInput = {
   photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
   photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPhotosNestedInput
 }
 
 export type PhotoUncheckedUpdateInput = {
@@ -369,6 +391,7 @@ export type PhotoUncheckedUpdateInput = {
   photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
   photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PhotoCreateManyInput = {
@@ -381,6 +404,7 @@ export type PhotoCreateManyInput = {
   photographerUrl: string
   photographerId: number
   alt: string
+  userId?: number
 }
 
 export type PhotoUpdateManyMutationInput = {
@@ -404,6 +428,7 @@ export type PhotoUncheckedUpdateManyInput = {
   photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
   photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PhotoCountOrderByAggregateInput = {
@@ -416,6 +441,7 @@ export type PhotoCountOrderByAggregateInput = {
   photographerUrl?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PhotoAvgOrderByAggregateInput = {
@@ -424,6 +450,7 @@ export type PhotoAvgOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PhotoMaxOrderByAggregateInput = {
@@ -436,6 +463,7 @@ export type PhotoMaxOrderByAggregateInput = {
   photographerUrl?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PhotoMinOrderByAggregateInput = {
@@ -448,6 +476,7 @@ export type PhotoMinOrderByAggregateInput = {
   photographerUrl?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PhotoSumOrderByAggregateInput = {
@@ -456,6 +485,17 @@ export type PhotoSumOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   photographerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+}
+
+export type PhotoListRelationFilter = {
+  every?: Prisma.PhotoWhereInput
+  some?: Prisma.PhotoWhereInput
+  none?: Prisma.PhotoWhereInput
+}
+
+export type PhotoOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -470,6 +510,160 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type PhotoCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput> | Prisma.PhotoCreateWithoutUserInput[] | Prisma.PhotoUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PhotoCreateOrConnectWithoutUserInput | Prisma.PhotoCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.PhotoCreateManyUserInputEnvelope
+  connect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+}
+
+export type PhotoUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput> | Prisma.PhotoCreateWithoutUserInput[] | Prisma.PhotoUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PhotoCreateOrConnectWithoutUserInput | Prisma.PhotoCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.PhotoCreateManyUserInputEnvelope
+  connect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+}
+
+export type PhotoUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput> | Prisma.PhotoCreateWithoutUserInput[] | Prisma.PhotoUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PhotoCreateOrConnectWithoutUserInput | Prisma.PhotoCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.PhotoUpsertWithWhereUniqueWithoutUserInput | Prisma.PhotoUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.PhotoCreateManyUserInputEnvelope
+  set?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  disconnect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  delete?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  connect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  update?: Prisma.PhotoUpdateWithWhereUniqueWithoutUserInput | Prisma.PhotoUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.PhotoUpdateManyWithWhereWithoutUserInput | Prisma.PhotoUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.PhotoScalarWhereInput | Prisma.PhotoScalarWhereInput[]
+}
+
+export type PhotoUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput> | Prisma.PhotoCreateWithoutUserInput[] | Prisma.PhotoUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.PhotoCreateOrConnectWithoutUserInput | Prisma.PhotoCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.PhotoUpsertWithWhereUniqueWithoutUserInput | Prisma.PhotoUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.PhotoCreateManyUserInputEnvelope
+  set?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  disconnect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  delete?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  connect?: Prisma.PhotoWhereUniqueInput | Prisma.PhotoWhereUniqueInput[]
+  update?: Prisma.PhotoUpdateWithWhereUniqueWithoutUserInput | Prisma.PhotoUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.PhotoUpdateManyWithWhereWithoutUserInput | Prisma.PhotoUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.PhotoScalarWhereInput | Prisma.PhotoScalarWhereInput[]
+}
+
+export type PhotoCreateWithoutUserInput = {
+  externalId: number
+  width: number
+  height: number
+  url: string
+  photographer: string
+  photographerUrl: string
+  photographerId: number
+  alt: string
+}
+
+export type PhotoUncheckedCreateWithoutUserInput = {
+  id?: number
+  externalId: number
+  width: number
+  height: number
+  url: string
+  photographer: string
+  photographerUrl: string
+  photographerId: number
+  alt: string
+}
+
+export type PhotoCreateOrConnectWithoutUserInput = {
+  where: Prisma.PhotoWhereUniqueInput
+  create: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput>
+}
+
+export type PhotoCreateManyUserInputEnvelope = {
+  data: Prisma.PhotoCreateManyUserInput | Prisma.PhotoCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type PhotoUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.PhotoWhereUniqueInput
+  update: Prisma.XOR<Prisma.PhotoUpdateWithoutUserInput, Prisma.PhotoUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.PhotoCreateWithoutUserInput, Prisma.PhotoUncheckedCreateWithoutUserInput>
+}
+
+export type PhotoUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.PhotoWhereUniqueInput
+  data: Prisma.XOR<Prisma.PhotoUpdateWithoutUserInput, Prisma.PhotoUncheckedUpdateWithoutUserInput>
+}
+
+export type PhotoUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.PhotoScalarWhereInput
+  data: Prisma.XOR<Prisma.PhotoUpdateManyMutationInput, Prisma.PhotoUncheckedUpdateManyWithoutUserInput>
+}
+
+export type PhotoScalarWhereInput = {
+  AND?: Prisma.PhotoScalarWhereInput | Prisma.PhotoScalarWhereInput[]
+  OR?: Prisma.PhotoScalarWhereInput[]
+  NOT?: Prisma.PhotoScalarWhereInput | Prisma.PhotoScalarWhereInput[]
+  id?: Prisma.IntFilter<"Photo"> | number
+  externalId?: Prisma.IntFilter<"Photo"> | number
+  width?: Prisma.IntFilter<"Photo"> | number
+  height?: Prisma.IntFilter<"Photo"> | number
+  url?: Prisma.StringFilter<"Photo"> | string
+  photographer?: Prisma.StringFilter<"Photo"> | string
+  photographerUrl?: Prisma.StringFilter<"Photo"> | string
+  photographerId?: Prisma.IntFilter<"Photo"> | number
+  alt?: Prisma.StringFilter<"Photo"> | string
+  userId?: Prisma.IntFilter<"Photo"> | number
+}
+
+export type PhotoCreateManyUserInput = {
+  id?: number
+  externalId: number
+  width: number
+  height: number
+  url: string
+  photographer: string
+  photographerUrl: string
+  photographerId: number
+  alt: string
+}
+
+export type PhotoUpdateWithoutUserInput = {
+  externalId?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.IntFieldUpdateOperationsInput | number
+  height?: Prisma.IntFieldUpdateOperationsInput | number
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  photographer?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
+  alt?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type PhotoUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.IntFieldUpdateOperationsInput | number
+  height?: Prisma.IntFieldUpdateOperationsInput | number
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  photographer?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
+  alt?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type PhotoUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.IntFieldUpdateOperationsInput | number
+  height?: Prisma.IntFieldUpdateOperationsInput | number
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  photographer?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
+  alt?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
 
 
 export type PhotoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -482,6 +676,8 @@ export type PhotoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   photographerUrl?: boolean
   photographerId?: boolean
   alt?: boolean
+  userId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["photo"]>
 
 export type PhotoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -494,6 +690,8 @@ export type PhotoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   photographerUrl?: boolean
   photographerId?: boolean
   alt?: boolean
+  userId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["photo"]>
 
 export type PhotoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -506,6 +704,8 @@ export type PhotoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   photographerUrl?: boolean
   photographerId?: boolean
   alt?: boolean
+  userId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["photo"]>
 
 export type PhotoSelectScalar = {
@@ -518,13 +718,25 @@ export type PhotoSelectScalar = {
   photographerUrl?: boolean
   photographerId?: boolean
   alt?: boolean
+  userId?: boolean
 }
 
-export type PhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "externalId" | "width" | "height" | "url" | "photographer" | "photographerUrl" | "photographerId" | "alt", ExtArgs["result"]["photo"]>
+export type PhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "externalId" | "width" | "height" | "url" | "photographer" | "photographerUrl" | "photographerId" | "alt" | "userId", ExtArgs["result"]["photo"]>
+export type PhotoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type PhotoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type PhotoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
 
 export type $PhotoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Photo"
-  objects: {}
+  objects: {
+    user: Prisma.$UserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     externalId: number
@@ -535,6 +747,7 @@ export type $PhotoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     photographerUrl: string
     photographerId: number
     alt: string
+    userId: number
   }, ExtArgs["result"]["photo"]>
   composites: {}
 }
@@ -929,6 +1142,7 @@ readonly fields: PhotoFieldRefs;
  */
 export interface Prisma__PhotoClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -967,6 +1181,7 @@ export interface PhotoFieldRefs {
   readonly photographerUrl: Prisma.FieldRef<"Photo", 'String'>
   readonly photographerId: Prisma.FieldRef<"Photo", 'Int'>
   readonly alt: Prisma.FieldRef<"Photo", 'String'>
+  readonly userId: Prisma.FieldRef<"Photo", 'Int'>
 }
     
 
@@ -983,6 +1198,10 @@ export type PhotoFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
   /**
    * Filter, which Photo to fetch.
    */
@@ -1002,6 +1221,10 @@ export type PhotoFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
+  /**
    * Filter, which Photo to fetch.
    */
   where: Prisma.PhotoWhereUniqueInput
@@ -1019,6 +1242,10 @@ export type PhotoFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
   /**
    * Filter, which Photo to fetch.
    */
@@ -1068,6 +1295,10 @@ export type PhotoFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
+  /**
    * Filter, which Photo to fetch.
    */
   where?: Prisma.PhotoWhereInput
@@ -1116,6 +1347,10 @@ export type PhotoFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
+  /**
    * Filter, which Photos to fetch.
    */
   where?: Prisma.PhotoWhereInput
@@ -1159,6 +1394,10 @@ export type PhotoCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
+  /**
    * The data needed to create a Photo.
    */
   data: Prisma.XOR<Prisma.PhotoCreateInput, Prisma.PhotoUncheckedCreateInput>
@@ -1192,6 +1431,10 @@ export type PhotoCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    */
   data: Prisma.PhotoCreateManyInput | Prisma.PhotoCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1206,6 +1449,10 @@ export type PhotoUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
   /**
    * The data needed to update a Photo.
    */
@@ -1258,6 +1505,10 @@ export type PhotoUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many Photos to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1272,6 +1523,10 @@ export type PhotoUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
   /**
    * The filter to search for the Photo to update in case it exists.
    */
@@ -1298,6 +1553,10 @@ export type PhotoDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
   /**
    * Filter which Photo to delete.
    */
@@ -1330,4 +1589,8 @@ export type PhotoDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Photo
    */
   omit?: Prisma.PhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoInclude<ExtArgs> | null
 }

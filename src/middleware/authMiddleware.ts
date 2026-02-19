@@ -25,7 +25,35 @@ export async function authMiddleware(
   });
   if (!user) return res.status(401).json({ error: "User not found" });
 
-  // Attach user info to request
   req.user = { id: user.id, email: user.email };
+  next();
+}
+
+export async function requirePhotoOwnership(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  if (!req.user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const photoId = Number(req.params.id);
+
+  if (isNaN(photoId)) {
+    return res.status(400).json({ error: "Invalid photo ID" });
+  }
+
+  const photo = await prisma.photo.findFirst({
+    where: {
+      id: photoId,
+    },
+    select: { id: true },
+  });
+
+  if (!photo) {
+    return res.status(404).json({ error: "Photo not found" });
+  }
+
   next();
 }

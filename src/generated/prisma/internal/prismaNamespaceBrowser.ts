@@ -80,7 +80,8 @@ export const PhotoScalarFieldEnum = {
   photographer: 'photographer',
   photographerUrl: 'photographerUrl',
   photographerId: 'photographerId',
-  alt: 'alt'
+  alt: 'alt',
+  userId: 'userId'
 } as const
 
 export type PhotoScalarFieldEnum = (typeof PhotoScalarFieldEnum)[keyof typeof PhotoScalarFieldEnum]

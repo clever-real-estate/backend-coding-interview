@@ -6,7 +6,10 @@ import {
   updatePhoto,
   deletePhoto,
 } from "../controllers/photo.controller";
-import { authMiddleware } from "../middleware/authMiddleware";
+import {
+  authMiddleware,
+  requirePhotoOwnership,
+} from "../middleware/authMiddleware";
 
 const router = Router();
 
@@ -54,7 +57,7 @@ router.get("/:id", getPhotoById);
  * @return {object} 404 - Photo not found
  * @return {object} 500 - Internal server error
  */
-router.put("/:id", updatePhoto);
+router.put("/:id", requirePhotoOwnership, updatePhoto);
 
 /**
  * DELETE /photos/{id}
@@ -65,6 +68,6 @@ router.put("/:id", updatePhoto);
  * @return {object} 404 - Photo not found
  * @return {object} 500 - Internal server error
  */
-router.delete("/:id", deletePhoto);
+router.delete("/:id", requirePhotoOwnership, deletePhoto);
 
 export default router;

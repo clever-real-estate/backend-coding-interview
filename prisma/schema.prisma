@@ -23,6 +23,12 @@ model Photo {
   photographerUrl String
   photographerId Int
   alt String
+
+  userId Int @default(1)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([photographer])
 }
 
 model User {
@@ -30,4 +36,8 @@ model User {
   email String @unique
   password String
   createdAt DateTime @default(now())
+
+  photos Photo[]
+
+  @@index([email])
 }

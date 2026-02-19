@@ -14,6 +14,7 @@ export const createPhotoRepo = (db: PrismaClientType) => ({
     photographerUrl: string;
     photographerId: number;
     alt: string;
+    userId: number;
   }) {
     return db.photo.create({ data });
   },
