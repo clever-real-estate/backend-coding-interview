@@ -197,6 +197,10 @@ A production deployment would add:
 - Structured logging.
 - Correlation IDs for request tracing.
 
+### Supply Chain
+
+To harden the application for production, packages must be updated to reduce the vulnerabilities present. In the interest of time, this was not done.
+
 ## Testing
 
 Implemented:
@@ -273,6 +277,7 @@ If this were to move toward production, I would prioritize:
 - Brute-force protection.
 - Argon2 password hashing.
 - CORS hardening.
+- Resolve dependency vulnerabilities.
 
 ### Observability
 
