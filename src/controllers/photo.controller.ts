@@ -1,9 +1,13 @@
 import type { Request, Response } from "express";
+import {
+  createPhotoRepo,
+  PRISMA_RECORD_NOT_FOUND_ERROR,
+} from "../repositories/photo.repo";
 import { prisma } from "../util/prisma";
 
-const PRISMA_RECORD_NOT_FOUND_ERROR = "P2025";
+const photoService = createPhotoRepo(prisma);
 
-const createPhoto = async (req: Request, res: Response) => {
+export const createPhoto = async (req: Request, res: Response) => {
   const {
     externalId,
     width,
@@ -14,8 +18,6 @@ const createPhoto = async (req: Request, res: Response) => {
     photographerId,
     alt,
   } = req.body;
-
-  console.log(`A user requested to create photo a new photo...`);
 
   if (
     !externalId ||
@@ -31,62 +33,53 @@ const createPhoto = async (req: Request, res: Response) => {
   }
 
   try {
-    const photo = await prisma.photo.create({
-      data: {
-        externalId: Number(externalId),
-        width: Number(width),
-        height: Number(height),
-        url,
-        photographer,
-        photographerUrl,
-        photographerId: Number(photographerId),
-        alt,
-      },
+    const photo = await photoService.create({
+      externalId: Number(externalId),
+      width: Number(width),
+      height: Number(height),
+      url,
+      photographer,
+      photographerUrl,
+      photographerId: Number(photographerId),
+      alt,
     });
-    console.log(`Successfully created photo #${photo.id}`);
+
     return res.status(201).json(photo);
-  } catch (error) {
-    console.error(error);
+  } catch {
     return res.status(500).json({
       error: `Failed to create photo with external id ${externalId}`,
     });
   }
 };
 
-const getPhotos = async (_req: Request, res: Response) => {
-  console.log("A user requested all photos...");
+export const getPhotos = async (_req: Request, res: Response) => {
   try {
-    const allPhotos = await prisma.photo.findMany();
-    console.log("Successfully fetched all photos");
-    return res.status(200).json(allPhotos);
-  } catch (error) {
-    console.error(error);
+    const photos = await photoService.getAll();
+    return res.status(200).json(photos);
+  } catch {
     return res.status(500).json({ error: "Failed to fetch photos" });
   }
 };
 
-const getPhotoById = async (req: Request, res: Response) => {
-  const { id } = req.params;
+export const getPhotoById = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
 
-  console.log(`A user requested photo #${id}...`);
   try {
-    const photo = await prisma.photo.findUnique({
-      where: { id: Number(id) },
-    });
+    const photo = await photoService.getById(id);
 
     if (!photo) {
       return res.status(404).json({ error: `Photo #${id} not found` });
     }
 
-    console.log(`Successfully fetched photo #${id}`);
     return res.status(200).json(photo);
-  } catch (error) {
-    console.error(error);
+  } catch {
     return res.status(500).json({ error: `Failed to fetch photo ${id}` });
   }
 };
 
-const updatePhoto = async (req: Request, res: Response) => {
+export const updatePhoto = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+
   const {
     externalId,
     width,
@@ -97,10 +90,6 @@ const updatePhoto = async (req: Request, res: Response) => {
     photographerId,
     alt,
   } = req.body;
-
-  const { id } = req.params;
-
-  console.log(`A user requested to update photo ${id}...`);
 
   if (
     !externalId ||
@@ -116,48 +105,38 @@ const updatePhoto = async (req: Request, res: Response) => {
   }
 
   try {
-    const photo = await prisma.photo.update({
-      where: { id: Number(id) },
-      data: {
-        externalId: Number(externalId),
-        width: Number(width),
-        height: Number(height),
-        url,
-        photographer,
-        photographerUrl,
-        photographerId: Number(photographerId),
-        alt,
-      },
+    const photo = await photoService.update(id, {
+      externalId: Number(externalId),
+      width: Number(width),
+      height: Number(height),
+      url,
+      photographer,
+      photographerUrl,
+      photographerId: Number(photographerId),
+      alt,
     });
 
-    console.log(`Successfully updated photo #${photo.id}`);
     return res.json(photo);
-  } catch (error) {
-    if (error.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
+  } catch (error: any) {
+    if (error?.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
       return res.status(404).json({ error: `Photo #${id} not found` });
     }
 
-    console.error(error);
     return res.status(500).json({ error: `Failed to update photo #${id}` });
   }
 };
 
-const deletePhoto = async (req: Request, res: Response) => {
-  const { id } = req.params;
+export const deletePhoto = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
 
   try {
-    const deletedPhoto = await prisma.photo.delete({
-      where: { id: Number(id) },
-    });
+    await photoService.delete(id);
     return res.status(204).send();
-  } catch (error) {
-    if (error.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
+  } catch (error: any) {
+    if (error?.code === PRISMA_RECORD_NOT_FOUND_ERROR) {
       return res.status(404).json({ error: `Photo #${id} not found` });
     }
 
-    console.error(error);
     return res.status(500).json({ error: `Failed to delete photo #${id}` });
   }
 };
-
-export { createPhoto, getPhotos, getPhotoById, updatePhoto, deletePhoto };
