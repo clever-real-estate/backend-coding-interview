@@ -77,8 +77,8 @@ export const PhotoScalarFieldEnum = {
   height: 'height',
   url: 'url',
   photographer: 'photographer',
-  photographer_url: 'photographer_url',
-  photographer_id: 'photographer_id',
+  photographerUrl: 'photographerUrl',
+  photographerId: 'photographerId',
   alt: 'alt'
 } as const
 

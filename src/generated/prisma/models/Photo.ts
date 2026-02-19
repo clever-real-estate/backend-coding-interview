@@ -31,7 +31,7 @@ export type PhotoAvgAggregateOutputType = {
   externalId: number | null
   width: number | null
   height: number | null
-  photographer_id: number | null
+  photographerId: number | null
 }
 
 export type PhotoSumAggregateOutputType = {
@@ -39,7 +39,7 @@ export type PhotoSumAggregateOutputType = {
   externalId: number | null
   width: number | null
   height: number | null
-  photographer_id: number | null
+  photographerId: number | null
 }
 
 export type PhotoMinAggregateOutputType = {
@@ -49,8 +49,8 @@ export type PhotoMinAggregateOutputType = {
   height: number | null
   url: string | null
   photographer: string | null
-  photographer_url: string | null
-  photographer_id: number | null
+  photographerUrl: string | null
+  photographerId: number | null
   alt: string | null
 }
 
@@ -61,8 +61,8 @@ export type PhotoMaxAggregateOutputType = {
   height: number | null
   url: string | null
   photographer: string | null
-  photographer_url: string | null
-  photographer_id: number | null
+  photographerUrl: string | null
+  photographerId: number | null
   alt: string | null
 }
 
@@ -73,8 +73,8 @@ export type PhotoCountAggregateOutputType = {
   height: number
   url: number
   photographer: number
-  photographer_url: number
-  photographer_id: number
+  photographerUrl: number
+  photographerId: number
   alt: number
   _all: number
 }
@@ -85,7 +85,7 @@ export type PhotoAvgAggregateInputType = {
   externalId?: true
   width?: true
   height?: true
-  photographer_id?: true
+  photographerId?: true
 }
 
 export type PhotoSumAggregateInputType = {
@@ -93,7 +93,7 @@ export type PhotoSumAggregateInputType = {
   externalId?: true
   width?: true
   height?: true
-  photographer_id?: true
+  photographerId?: true
 }
 
 export type PhotoMinAggregateInputType = {
@@ -103,8 +103,8 @@ export type PhotoMinAggregateInputType = {
   height?: true
   url?: true
   photographer?: true
-  photographer_url?: true
-  photographer_id?: true
+  photographerUrl?: true
+  photographerId?: true
   alt?: true
 }
 
@@ -115,8 +115,8 @@ export type PhotoMaxAggregateInputType = {
   height?: true
   url?: true
   photographer?: true
-  photographer_url?: true
-  photographer_id?: true
+  photographerUrl?: true
+  photographerId?: true
   alt?: true
 }
 
@@ -127,8 +127,8 @@ export type PhotoCountAggregateInputType = {
   height?: true
   url?: true
   photographer?: true
-  photographer_url?: true
-  photographer_id?: true
+  photographerUrl?: true
+  photographerId?: true
   alt?: true
   _all?: true
 }
@@ -226,8 +226,8 @@ export type PhotoGroupByOutputType = {
   height: number
   url: string
   photographer: string
-  photographer_url: string
-  photographer_id: number
+  photographerUrl: string
+  photographerId: number
   alt: string
   _count: PhotoCountAggregateOutputType | null
   _avg: PhotoAvgAggregateOutputType | null
@@ -261,8 +261,8 @@ export type PhotoWhereInput = {
   height?: Prisma.IntFilter<"Photo"> | number
   url?: Prisma.StringFilter<"Photo"> | string
   photographer?: Prisma.StringFilter<"Photo"> | string
-  photographer_url?: Prisma.StringFilter<"Photo"> | string
-  photographer_id?: Prisma.IntFilter<"Photo"> | number
+  photographerUrl?: Prisma.StringFilter<"Photo"> | string
+  photographerId?: Prisma.IntFilter<"Photo"> | number
   alt?: Prisma.StringFilter<"Photo"> | string
 }
 
@@ -273,8 +273,8 @@ export type PhotoOrderByWithRelationInput = {
   height?: Prisma.SortOrder
   url?: Prisma.SortOrder
   photographer?: Prisma.SortOrder
-  photographer_url?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerUrl?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
 }
 
@@ -288,8 +288,8 @@ export type PhotoWhereUniqueInput = Prisma.AtLeast<{
   height?: Prisma.IntFilter<"Photo"> | number
   url?: Prisma.StringFilter<"Photo"> | string
   photographer?: Prisma.StringFilter<"Photo"> | string
-  photographer_url?: Prisma.StringFilter<"Photo"> | string
-  photographer_id?: Prisma.IntFilter<"Photo"> | number
+  photographerUrl?: Prisma.StringFilter<"Photo"> | string
+  photographerId?: Prisma.IntFilter<"Photo"> | number
   alt?: Prisma.StringFilter<"Photo"> | string
 }, "id" | "externalId">
 
@@ -300,8 +300,8 @@ export type PhotoOrderByWithAggregationInput = {
   height?: Prisma.SortOrder
   url?: Prisma.SortOrder
   photographer?: Prisma.SortOrder
-  photographer_url?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerUrl?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
   _count?: Prisma.PhotoCountOrderByAggregateInput
   _avg?: Prisma.PhotoAvgOrderByAggregateInput
@@ -320,8 +320,8 @@ export type PhotoScalarWhereWithAggregatesInput = {
   height?: Prisma.IntWithAggregatesFilter<"Photo"> | number
   url?: Prisma.StringWithAggregatesFilter<"Photo"> | string
   photographer?: Prisma.StringWithAggregatesFilter<"Photo"> | string
-  photographer_url?: Prisma.StringWithAggregatesFilter<"Photo"> | string
-  photographer_id?: Prisma.IntWithAggregatesFilter<"Photo"> | number
+  photographerUrl?: Prisma.StringWithAggregatesFilter<"Photo"> | string
+  photographerId?: Prisma.IntWithAggregatesFilter<"Photo"> | number
   alt?: Prisma.StringWithAggregatesFilter<"Photo"> | string
 }
 
@@ -331,8 +331,8 @@ export type PhotoCreateInput = {
   height: number
   url: string
   photographer: string
-  photographer_url: string
-  photographer_id: number
+  photographerUrl: string
+  photographerId: number
   alt: string
 }
 
@@ -343,8 +343,8 @@ export type PhotoUncheckedCreateInput = {
   height: number
   url: string
   photographer: string
-  photographer_url: string
-  photographer_id: number
+  photographerUrl: string
+  photographerId: number
   alt: string
 }
 
@@ -354,8 +354,8 @@ export type PhotoUpdateInput = {
   height?: Prisma.IntFieldUpdateOperationsInput | number
   url?: Prisma.StringFieldUpdateOperationsInput | string
   photographer?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_url?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_id?: Prisma.IntFieldUpdateOperationsInput | number
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -366,8 +366,8 @@ export type PhotoUncheckedUpdateInput = {
   height?: Prisma.IntFieldUpdateOperationsInput | number
   url?: Prisma.StringFieldUpdateOperationsInput | string
   photographer?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_url?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_id?: Prisma.IntFieldUpdateOperationsInput | number
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -378,8 +378,8 @@ export type PhotoCreateManyInput = {
   height: number
   url: string
   photographer: string
-  photographer_url: string
-  photographer_id: number
+  photographerUrl: string
+  photographerId: number
   alt: string
 }
 
@@ -389,8 +389,8 @@ export type PhotoUpdateManyMutationInput = {
   height?: Prisma.IntFieldUpdateOperationsInput | number
   url?: Prisma.StringFieldUpdateOperationsInput | string
   photographer?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_url?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_id?: Prisma.IntFieldUpdateOperationsInput | number
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -401,8 +401,8 @@ export type PhotoUncheckedUpdateManyInput = {
   height?: Prisma.IntFieldUpdateOperationsInput | number
   url?: Prisma.StringFieldUpdateOperationsInput | string
   photographer?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_url?: Prisma.StringFieldUpdateOperationsInput | string
-  photographer_id?: Prisma.IntFieldUpdateOperationsInput | number
+  photographerUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  photographerId?: Prisma.IntFieldUpdateOperationsInput | number
   alt?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -413,8 +413,8 @@ export type PhotoCountOrderByAggregateInput = {
   height?: Prisma.SortOrder
   url?: Prisma.SortOrder
   photographer?: Prisma.SortOrder
-  photographer_url?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerUrl?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
 }
 
@@ -423,7 +423,7 @@ export type PhotoAvgOrderByAggregateInput = {
   externalId?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
 }
 
 export type PhotoMaxOrderByAggregateInput = {
@@ -433,8 +433,8 @@ export type PhotoMaxOrderByAggregateInput = {
   height?: Prisma.SortOrder
   url?: Prisma.SortOrder
   photographer?: Prisma.SortOrder
-  photographer_url?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerUrl?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
 }
 
@@ -445,8 +445,8 @@ export type PhotoMinOrderByAggregateInput = {
   height?: Prisma.SortOrder
   url?: Prisma.SortOrder
   photographer?: Prisma.SortOrder
-  photographer_url?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerUrl?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
   alt?: Prisma.SortOrder
 }
 
@@ -455,7 +455,7 @@ export type PhotoSumOrderByAggregateInput = {
   externalId?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
-  photographer_id?: Prisma.SortOrder
+  photographerId?: Prisma.SortOrder
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -479,8 +479,8 @@ export type PhotoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   height?: boolean
   url?: boolean
   photographer?: boolean
-  photographer_url?: boolean
-  photographer_id?: boolean
+  photographerUrl?: boolean
+  photographerId?: boolean
   alt?: boolean
 }, ExtArgs["result"]["photo"]>
 
@@ -491,8 +491,8 @@ export type PhotoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   height?: boolean
   url?: boolean
   photographer?: boolean
-  photographer_url?: boolean
-  photographer_id?: boolean
+  photographerUrl?: boolean
+  photographerId?: boolean
   alt?: boolean
 }, ExtArgs["result"]["photo"]>
 
@@ -503,8 +503,8 @@ export type PhotoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   height?: boolean
   url?: boolean
   photographer?: boolean
-  photographer_url?: boolean
-  photographer_id?: boolean
+  photographerUrl?: boolean
+  photographerId?: boolean
   alt?: boolean
 }, ExtArgs["result"]["photo"]>
 
@@ -515,12 +515,12 @@ export type PhotoSelectScalar = {
   height?: boolean
   url?: boolean
   photographer?: boolean
-  photographer_url?: boolean
-  photographer_id?: boolean
+  photographerUrl?: boolean
+  photographerId?: boolean
   alt?: boolean
 }
 
-export type PhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "externalId" | "width" | "height" | "url" | "photographer" | "photographer_url" | "photographer_id" | "alt", ExtArgs["result"]["photo"]>
+export type PhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "externalId" | "width" | "height" | "url" | "photographer" | "photographerUrl" | "photographerId" | "alt", ExtArgs["result"]["photo"]>
 
 export type $PhotoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Photo"
@@ -532,8 +532,8 @@ export type $PhotoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     height: number
     url: string
     photographer: string
-    photographer_url: string
-    photographer_id: number
+    photographerUrl: string
+    photographerId: number
     alt: string
   }, ExtArgs["result"]["photo"]>
   composites: {}
@@ -964,8 +964,8 @@ export interface PhotoFieldRefs {
   readonly height: Prisma.FieldRef<"Photo", 'Int'>
   readonly url: Prisma.FieldRef<"Photo", 'String'>
   readonly photographer: Prisma.FieldRef<"Photo", 'String'>
-  readonly photographer_url: Prisma.FieldRef<"Photo", 'String'>
-  readonly photographer_id: Prisma.FieldRef<"Photo", 'Int'>
+  readonly photographerUrl: Prisma.FieldRef<"Photo", 'String'>
+  readonly photographerId: Prisma.FieldRef<"Photo", 'Int'>
   readonly alt: Prisma.FieldRef<"Photo", 'String'>
 }
     
