@@ -170,12 +170,11 @@ Passwords are hashed using bcrypt (upgrade path to Argon2 is noted below). Passw
 
 Currently:
 
-- All authenticated users can perform all actions.
+- All authenticated users can create and view photos
+- Only users who created a photo can delete or edit it
 
 Production-ready next step would be:
 
-- Introduce Photo.user_id.
-- Enforce ownership checks in update/delete operations.
 - Introduce role-based access control if needed.
 
 ### Input Validation
@@ -264,7 +263,6 @@ If this were to move toward production, I would prioritize:
 
 - Cursor-based pagination.
 - Filtering by photographer and description.
-- Ownership-based authorization enforcement.
 - Request schema validation (Zod).
 
 ### Security
@@ -303,6 +301,7 @@ If this were to move toward production, I would prioritize:
 ## Assumptions
 
 - Dataset is trusted and not adversarial.
+- All users can view all photos.
 - Expected workload is moderate (read-heavy).
 - Photo storage itself is external; this API stores metadata only.
 - Horizontal scaling is preferred over vertical scaling.
