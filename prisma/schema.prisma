@@ -24,3 +24,10 @@ model Photo {
   photographerId Int
   alt String
 }
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+}

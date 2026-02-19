@@ -22,3 +22,8 @@ export * from './enums';
  * 
  */
 export type Photo = Prisma.PhotoModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
