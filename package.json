@@ -1,0 +1,46 @@
+{
+  "name": "backend-coding-interview",
+  "version": "1.0.0",
+  "homepage": "https://github.com/jakeEspinosa/backend-coding-interview#readme",
+  "bugs": {
+    "url": "https://github.com/jakeEspinosa/backend-coding-interview/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jakeEspinosa/backend-coding-interview.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc && node --env-file=.env ./dist/app.js",
+    "format": "npx prettier . --write",
+    "test": "jest --testPathIgnorePatterns=/dist/",
+    "test:watch": "jest --watch --testPathIgnorePatterns=/dist/"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.4.0",
+    "@prisma/client": "^7.4.0",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-jsdoc-swagger": "^1.8.0",
+    "jose": "^6.1.3",
+    "pg": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.2.3",
+    "@types/pg": "^8.16.0",
+    "csv-parse": "^6.1.0",
+    "jest": "^30.2.0",
+    "prettier": "^3.8.1",
+    "prisma": "^7.4.0",
+    "ts-jest": "^29.4.6",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
