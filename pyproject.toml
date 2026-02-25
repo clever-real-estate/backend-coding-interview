@@ -1,0 +1,62 @@
+[project]
+name = "photos-api"
+version = "1.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    "Django>=6.0,<7.0",
+    "psycopg[binary]>=3.3,<4.0",
+    "djangorestframework>=3.16,<4.0",
+    "djangorestframework-simplejwt>=5.5,<6.0",
+    "drf-spectacular>=0.29,<1.0",
+    "python-decouple>=3.8,<4.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19",
+    "django-stubs[compatible-mypy]>=5.0",
+    "ruff>=0.15,<1.0",
+    "pytest>=9.0,<10.0",
+    "pytest-django>=4.12,<5.0",
+    "python-decouple-stubs>=3.8.0.4",
+]
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+check_untyped_defs = true
+disallow_untyped_defs = false
+disallow_any_generics = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+strict_settings = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--reuse-db"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "apps"]
