@@ -34,6 +34,65 @@ class Photographer(TimeStampedModel):
         return self.name
 
 
+class ImportJob(TimeStampedModel):
+    """
+    Tracks CSV import jobs for auditing and visibility.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PROCESSING = "processing", "Processing"
+        COMPLETE = "complete", "Complete"
+        FAILED = "failed", "Failed"
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    total_rows = models.PositiveIntegerField(default=0)
+    processed_rows = models.PositiveIntegerField(default=0)
+    error_count = models.PositiveIntegerField(default=0)
+
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="import_jobs",
+    )
+
+    def mark_processing(self):
+        self.status = self.Status.PROCESSING
+        self.started_at = timezone.now()
+        self.save(update_fields=["status", "started_at"])
+
+    def mark_complete(self):
+        self.status = self.Status.COMPLETE
+        self.completed_at = timezone.now()
+        self.save(update_fields=["status", "completed_at"])
+
+    def mark_failed(self):
+        self.status = self.Status.FAILED
+        self.completed_at = timezone.now()
+        self.save(update_fields=["status", "completed_at"])
+
+    def __str__(self):
+        return f"ImportJob {self.pk} - {self.status}"
+
+
+class ImportJobError(models.Model):
+    import_job = models.ForeignKey(ImportJob, on_delete=models.CASCADE, related_name="errors")
+    csv_row_number = models.IntegerField()
+    external_id = models.CharField(max_length=255, null=True, blank=True)
+    error_message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Photo(TimeStampedModel):
     """
     Canonical photo entity. Represents the asset and its metadata.
@@ -65,6 +124,14 @@ class Photo(TimeStampedModel):
     photographer = models.ForeignKey(
         Photographer,
         on_delete=models.PROTECT,
+        related_name="photos",
+    )
+
+    import_job = models.ForeignKey(
+        ImportJob,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
         related_name="photos",
     )
 
@@ -128,54 +195,3 @@ class PhotoVariant(TimeStampedModel):
 
     def __str__(self):
         return f"{self.photo.external_id} - {self.variant_type}"
-
-
-class ImportJob(TimeStampedModel):
-    """
-    Tracks CSV import jobs for auditing and visibility.
-    """
-
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        COMPLETE = "complete", "Complete"
-        FAILED = "failed", "Failed"
-
-    status = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.PENDING,
-    )
-
-    total_rows = models.PositiveIntegerField(default=0)
-    processed_rows = models.PositiveIntegerField(default=0)
-    error_count = models.PositiveIntegerField(default=0)
-
-    started_at = models.DateTimeField(null=True, blank=True)
-    completed_at = models.DateTimeField(null=True, blank=True)
-
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="import_jobs",
-    )
-
-    def mark_processing(self):
-        self.status = self.Status.PROCESSING
-        self.started_at = timezone.now()
-        self.save(update_fields=["status", "started_at"])
-
-    def mark_complete(self):
-        self.status = self.Status.COMPLETE
-        self.completed_at = timezone.now()
-        self.save(update_fields=["status", "completed_at"])
-
-    def mark_failed(self):
-        self.status = self.Status.FAILED
-        self.completed_at = timezone.now()
-        self.save(update_fields=["status", "completed_at"])
-
-    def __str__(self):
-        return f"ImportJob {self.pk} - {self.status}"
