@@ -23,6 +23,7 @@ from config.open_api_docs.examples import (
     REFRESH_TOKEN_REQUEST,
     REFRESH_TOKEN_RESPONSE,
 )
+from config.throttling import ObtainTokenThrottle, RefreshTokenThrottle
 
 # =============================================================================
 # Authentication (JWT)
@@ -37,6 +38,10 @@ from config.open_api_docs.examples import (
 
 
 class ObtainTokenView(TokenObtainPairView):
+    # Keyed on the submitted username so each account gets its own bucket.
+    # Rate is configured via THROTTLE_OBTAIN_TOKEN env var (default: 5/min).
+    throttle_classes = [ObtainTokenThrottle]
+
     @extend_schema(
         tags=["auth"],
         operation_id="obtain_token",
@@ -47,6 +52,10 @@ class ObtainTokenView(TokenObtainPairView):
 
 
 class RefreshTokenView(TokenRefreshView):
+    # Keyed on user_id decoded from the submitted refresh JWT (falls back to IP).
+    # Rate is configured via THROTTLE_REFRESH_TOKEN env var (default: 5/min).
+    throttle_classes = [RefreshTokenThrottle]
+
     @extend_schema(
         tags=["auth"],
         operation_id="refresh_token",

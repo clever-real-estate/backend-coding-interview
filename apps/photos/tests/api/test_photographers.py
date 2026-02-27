@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.photos.tests.conftest import BaseAPITest
 from apps.photos.tests.factories import PhotographerFactory
@@ -32,7 +33,7 @@ PHOTOGRAPHER_COMMON_CREATE_PAYLOAD = {
 class TestPhotographerOrdering(BasePhotographerAPITest):
     @pytest.fixture
     def photographers(self):
-        base_time = datetime.now()
+        base_time = timezone.now()
         return [
             PhotographerFactory(name="First", created_at=base_time),
             PhotographerFactory(name="Second", created_at=base_time + timedelta(seconds=1)),

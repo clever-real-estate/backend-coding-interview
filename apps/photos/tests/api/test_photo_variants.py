@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.photos.tests.conftest import BaseAPITest
 from apps.photos.tests.factories import PhotoFactory, PhotoVariantFactory
@@ -42,7 +43,7 @@ class TestPhotoVariantOrdering(BasePhotoVariantAPITest):
     @pytest.fixture
     def variants(self):
         photo = PhotoFactory()
-        base_time = datetime.now()
+        base_time = timezone.now()
         variants = [
             PhotoVariantFactory(
                 photo=photo,

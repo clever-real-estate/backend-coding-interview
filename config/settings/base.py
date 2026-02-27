@@ -1,5 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
+from typing import final
 
 from decouple import Csv, config
 
@@ -51,6 +52,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -88,6 +90,17 @@ DATABASES = {
 # Django REST Framework
 # ============================================================
 
+
+class RateThrottleScopes:
+    ANON: final[str] = "anon"
+    USER: final[str] = "user"
+    OBTAIN_TOKEN: final[str] = "obtain_token"
+    REFRESH_TOKEN: final[str] = "refresh_token"
+    PHOTOS: final[str] = "photos"
+    PHOTOGRAPHERS: final[str] = "photographers"
+    IMPORT_JOBS: final[str] = "import_jobs"
+
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
@@ -107,6 +120,37 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
     ],
     "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
+    # Throttling — backed by the shared Redis cache defined below.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        RateThrottleScopes.ANON: config("THROTTLE_ANON", default="20/min"),
+        RateThrottleScopes.USER: config("THROTTLE_USER", default="1000/min"),
+        # Auth endpoints — strict brute-force protection.
+        RateThrottleScopes.OBTAIN_TOKEN: config("THROTTLE_OBTAIN_TOKEN", default="5/min"),
+        RateThrottleScopes.REFRESH_TOKEN: config("THROTTLE_REFRESH_TOKEN", default="5/min"),
+        # Resource endpoints — independent per-user buckets per group.
+        RateThrottleScopes.PHOTOS: config("THROTTLE_PHOTOS", default="60/min"),
+        RateThrottleScopes.PHOTOGRAPHERS: config("THROTTLE_PHOTOGRAPHERS", default="60/min"),
+        RateThrottleScopes.IMPORT_JOBS: config("THROTTLE_IMPORT_JOBS", default="20/min"),
+    },
+}
+
+
+# ============================================================
+# Cache (Redis)
+# ============================================================
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": config("REDIS_URL", default="redis://localhost:6379/0"),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+    }
 }
 
 
@@ -229,6 +273,16 @@ USE_TZ = True
 # ============================================================
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # ============================================================

@@ -62,7 +62,9 @@ class Progress:
 
 
 class Command(BaseCommand):
-    help = "Seed database with realistic heavy-tail distributed data. See --help for timing details."
+    help = (
+        "Seed database with realistic heavy-tail distributed data. See --help for timing details."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(

@@ -1,7 +1,8 @@
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.photos.models import ImportJob, ImportJobError
 from apps.photos.tests.conftest import BaseAPITest
@@ -28,7 +29,7 @@ class TestImportJobOrdering(BaseImportJobAPITest):
     @pytest.fixture
     def import_jobs(self):
 
-        base_time = datetime.now()
+        base_time = timezone.now()
         jobs = [
             ImportJobFactory(
                 status=ImportJob.Status.PENDING,

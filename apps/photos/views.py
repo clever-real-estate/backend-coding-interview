@@ -9,6 +9,7 @@ from apps.photos.models import ImportJob, ImportJobError, Photo, Photographer, P
 from apps.photos.services.import_service import PhotoCSVImportService
 from config.open_api_docs import examples as ex
 from config.pagination import StandardResultsSetPagination
+from config.throttling import ImportJobsThrottle, PhotographersThrottle, PhotosThrottle
 
 from .permissions import IsEditor, IsEditorOrReadOnly
 from .serializers import (
@@ -92,6 +93,7 @@ class PhotoViewSet(viewsets.ModelViewSet):
         .order_by("-created_at")
     )
     permission_classes = [IsEditorOrReadOnly]
+    throttle_classes = [PhotosThrottle]
 
     filterset_class = PhotoFilter
 
@@ -147,6 +149,7 @@ class PhotographerViewSet(viewsets.ModelViewSet):
     serializer_class = PhotographerSerializer
     queryset = Photographer.objects.all().order_by("-created_at")
     permission_classes = [IsEditorOrReadOnly]
+    throttle_classes = [PhotographersThrottle]
 
     filterset_class = PhotographerFilter
 
@@ -199,6 +202,7 @@ class PhotoVariantViewSet(viewsets.ModelViewSet):
     serializer_class = PhotoVariantSerializer
     queryset = PhotoVariant.objects.all().order_by("-created_at")
     permission_classes = [IsEditorOrReadOnly]
+    throttle_classes = [PhotosThrottle]
 
     filterset_class = None  # No filters needed for variants
     pagination_class = None
@@ -246,6 +250,7 @@ class ImportJobViewSet(
 
     parser_classes = [LenientFileUploadParser]
     permission_classes = [IsEditor]
+    throttle_classes = [ImportJobsThrottle]
 
     filterset_class = ImportJobFilter
 
@@ -299,6 +304,7 @@ class ImportJobErrorViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     serializer_class = ImportJobErrorSerializer
     permission_classes = [IsEditor]
+    throttle_classes = [ImportJobsThrottle]
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -325,6 +331,7 @@ class ImportJobPhotoViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     serializer_class = PhotoSerializer
     permission_classes = [IsEditor]
+    throttle_classes = [ImportJobsThrottle]
     pagination_class = StandardResultsSetPagination
 
     filterset_class = PhotoFilter

@@ -1,7 +1,7 @@
 import csv
 import io
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -88,6 +88,16 @@ class PhotoCSVImportService:
             try:
                 self._process_row(row)
                 self.import_job.processed_rows += 1
+            except IntegrityError as exc:
+                exc_message = str(exc)
+                if "unique constraint" in exc_message and "external_id" in exc_message:
+                    self._record_error(
+                        row_number,
+                        row,
+                        f"Photo with external_id {row.get('id', 'N/A')} already exists.",
+                    )
+                else:
+                    self._record_error(row_number, row, f"Database integrity error: {exc_message}")
             except Exception as exc:
                 self._record_error(row_number, row, str(exc))
 

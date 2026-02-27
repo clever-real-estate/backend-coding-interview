@@ -2,10 +2,25 @@ from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import Group, User
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
 
 from apps.photos.permissions import Roles
+
+
+@pytest.fixture(autouse=True)
+def clear_throttle_cache():
+    """Reset the rate-limit cache before and after every test.
+
+    Without this, per-resource throttle limits (5/min in test settings) would
+    bleed across tests and cause spurious 429s in any test that makes more than
+    5 requests to the same endpoint.
+    """
+    cache.clear()
+    yield
+    cache.clear()
+
 
 # ========================================================
 # File Fixtures
@@ -83,6 +98,17 @@ def editor_client():
     """This fixture provides a client authenticated as a user with EDITOR permissions."""
     editor_group, _ = Group.objects.get_or_create(name=Roles.EDITOR)
     user = User.objects.create_user(username="editor", password="testpass123")
+    user.groups.add(editor_group)
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+@pytest.fixture
+def second_editor_client():
+    """A second EDITOR client backed by a distinct user — used for isolation tests."""
+    editor_group, _ = Group.objects.get_or_create(name=Roles.EDITOR)
+    user = User.objects.create_user(username="editor2", password="testpass123")
     user.groups.add(editor_group)
     client = APIClient()
     client.force_authenticate(user=user)

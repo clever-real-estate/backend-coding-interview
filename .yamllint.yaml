@@ -10,3 +10,6 @@ rules:
   # The generated OpenAPI schema embeds JSON examples and documentation that
   # routinely exceed any reasonable column limit. Disabling for this project.
   line-length: disable
+  indentation: disable
+  document-start: disable
+
