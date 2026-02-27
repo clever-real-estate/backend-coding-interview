@@ -28,6 +28,7 @@ class Photographer(TimeStampedModel):
     class Meta:
         indexes = [
             models.Index(fields=["external_id"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):
@@ -81,6 +82,14 @@ class ImportJob(TimeStampedModel):
         self.completed_at = timezone.now()
         self.save(update_fields=["status", "completed_at"])
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["status"]),
+            models.Index(fields=["error_count"]),
+            models.Index(fields=["created_by"]),
+            models.Index(fields=["status", "created_at"]),
+        ]
+
     def __str__(self):
         return f"ImportJob {self.pk} - {self.status}"
 
@@ -91,6 +100,11 @@ class ImportJobError(models.Model):
     external_id = models.CharField(max_length=255, null=True, blank=True)
     error_message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["import_job", "csv_row_number"]),
+        ]
 
 
 class Photo(TimeStampedModel):
@@ -141,6 +155,8 @@ class Photo(TimeStampedModel):
             models.Index(fields=["photographer"]),
             models.Index(fields=["original_width"]),
             models.Index(fields=["original_height"]),
+            models.Index(fields=["import_job"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):
@@ -191,6 +207,7 @@ class PhotoVariant(TimeStampedModel):
         ]
         indexes = [
             models.Index(fields=["photo"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):

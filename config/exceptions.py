@@ -1,4 +1,7 @@
+from django.db import IntegrityError
+from rest_framework import status
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
 
@@ -37,6 +40,21 @@ def custom_exception_handler(exc, context):
 
     Registered via REST_FRAMEWORK["EXCEPTION_HANDLER"] in settings.
     """
+    if isinstance(exc, IntegrityError):
+        return Response(
+            {
+                "type": "validation_error",
+                "errors": [
+                    {
+                        "code": "unique",
+                        "detail": "A record with this data already exists.",
+                        "attr": None,
+                    }
+                ],
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     response = drf_exception_handler(exc, context)
     if response is None:
         return None

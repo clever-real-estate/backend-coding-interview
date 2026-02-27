@@ -1,0 +1,104 @@
+// Database schema for clever-realestate-backend-coding-interview2
+// Paste at https://dbdiagram.io to visualize.
+
+Table auth_user {
+  id         int          [pk, increment]
+  username   varchar(150) [not null, unique]
+  email      varchar(254) [not null]
+  password   varchar(128) [not null]
+  is_active  boolean      [not null, default: true]
+  date_joined timestamp   [not null]
+
+  note: 'Django built-in user model.'
+}
+
+Table photos_photographer {
+  id          int          [pk, increment]
+  external_id bigint       [not null, unique, note: 'ID from the upstream dataset (e.g. Pexels)']
+  name        varchar(255) [not null]
+  profile_url varchar(2048) [not null]
+  created_at  timestamp    [not null]
+  updated_at  timestamp    [not null]
+
+  indexes {
+    external_id [name: 'photos_phot_externa_idx']
+    created_at  [name: 'photos_phot_created_349993_idx']
+  }
+}
+
+Table photos_importjob {
+  id             int         [pk, increment]
+  status         varchar(20) [not null, default: 'pending', note: 'pending | processing | complete | failed']
+  total_rows     int         [not null, default: 0]
+  processed_rows int         [not null, default: 0]
+  error_count    int         [not null, default: 0]
+  started_at     timestamp   [null]
+  completed_at   timestamp   [null]
+  created_by_id  int         [null]
+  created_at     timestamp   [not null]
+  updated_at     timestamp   [not null]
+
+  indexes {
+    status                  [name: 'photos_impo_status_9357c1_idx']
+    error_count             [name: 'photos_impo_error_c_a09c0e_idx']
+    created_by_id           [name: 'photos_impo_created_fc98e9_idx']
+    (status, created_at)    [name: 'photos_impo_status_7dfb49_idx']
+  }
+}
+
+Table photos_importjoberror {
+  id            int          [pk, increment]
+  import_job_id int          [not null]
+  csv_row_number int         [not null]
+  external_id   varchar(255) [null, note: 'The external_id value from the CSV row, if parseable']
+  error_message text         [not null]
+  created_at    timestamp    [not null]
+
+  indexes {
+    (import_job_id, csv_row_number) [name: 'photos_impo_import__41343d_idx']
+  }
+}
+
+Table photos_photo {
+  id              int          [pk, increment]
+  external_id     bigint       [not null, unique, note: 'ID from the upstream dataset (e.g. Pexels)']
+  original_width  int          [not null]
+  original_height int          [not null]
+  source_page_url varchar(2048) [not null, note: 'Webpage where the photo is displayed, not the image URL']
+  avg_color       varchar(7)   [not null, note: 'Hex color, e.g. #A1B2C3. Validated by regex ^#[0-9A-Fa-f]{6}$']
+  alt             text         [not null, default: '']
+  photographer_id int          [not null]
+  import_job_id   int          [null]
+  created_at      timestamp    [not null]
+  updated_at      timestamp    [not null]
+
+  indexes {
+    external_id     [name: 'photos_phot_externa_idx']
+    photographer_id [name: 'photos_phot_photogr_idx']
+    original_width  [name: 'photos_phot_origina_idx']
+    original_height [name: 'photos_phot_origina_2_idx']
+    import_job_id   [name: 'photos_phot_import__500cc0_idx']
+    created_at      [name: 'photos_phot_created_84134a_idx']
+  }
+}
+
+Table photos_photovariant {
+  id           int          [pk, increment]
+  photo_id     int          [not null]
+  variant_type varchar(20)  [not null, note: 'original | large2x | large | medium | small | portrait | landscape | tiny']
+  image_url    varchar(2048) [not null]
+  created_at   timestamp    [not null]
+  updated_at   timestamp    [not null]
+
+  indexes {
+    photo_id   [name: 'photos_phot_photo_i_idx']
+    created_at [name: 'photos_phot_created_b31870_idx']
+    (photo_id, variant_type) [unique, name: 'unique_photo_variant_type']
+  }
+}
+
+Ref: photos_importjob.created_by_id > auth_user.id [delete: set null]
+Ref: photos_importjoberror.import_job_id > photos_importjob.id [delete: cascade]
+Ref: photos_photo.photographer_id > photos_photographer.id [delete: restrict]
+Ref: photos_photo.import_job_id > photos_importjob.id [delete: set null]
+Ref: photos_photovariant.photo_id > photos_photo.id [delete: cascade]
