@@ -1,0 +1,15 @@
+# ------------------------------------------------------------------------------
+# yamllint configuration
+# https://yamllint.readthedocs.io/en/stable/configuration.html
+#
+# ------------------------------------------------------------------------------
+
+extends: default
+
+rules:
+  # The generated OpenAPI schema embeds JSON examples and documentation that
+  # routinely exceed any reasonable column limit. Disabling for this project.
+  line-length: disable
+  indentation: disable
+  document-start: disable
+

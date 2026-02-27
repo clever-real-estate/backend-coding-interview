@@ -1,67 +1,170 @@
-# Clever's Backend Engineering Challenge
-👋 Hello!, Hola!, Witam!
+# Photo Management API
 
-Thank you for taking the time to interview with Clever. This coding challenge is designed to see how you approach backend architecture, API design, and engineering best practices. We don't want this to take too much of your time (and if it does, certainly let us know!).
+A REST API for managing photos, photographers, and image variants, with bulk CSV ingestion, role-based access control, and per-resource rate limiting. Built with Django 6, DRF, PostgreSQL, and Redis.
 
-## Overview
-Build a RESTful API for a photo management service using the provided photo dataset. This API should be production-ready, well-documented, and demonstrate your understanding of backend architecture, API design, and software engineering best practices.
+## Quick Start (Docker)
 
-## Core Requirements
-The baseline functionality we expect:
-- Ingest and store the provided photo data (photos.csv)
-- Implement user authentication and authorization
-- Provide API endpoints for managing and accessing photos
-- Include comprehensive API documentation
-- Write tests for your implementation
+```bash
+cp .env.example .env
+docker compose up
+```
 
-## What We Want to See
-This is intentionally open-ended. We want to see what **you** think makes a great, production-ready API. Consider implementing features and patterns you'd expect in a real-world system. Choose what you think is most important and implement thoughtfully. Quality over quantity.
+Starts PostgreSQL 17, Redis 7, and Gunicorn. Runs migrations automatically and creates three development users:
 
-## Technology Choices
-- **Backend Framework**: We primarily use Django and Ruby on Rails, but you're welcome to use whatever language and framework you're most proficient in (Python, Ruby, Node.js, Go, Java, etc.)
-- **Database**: Your choice - pick what makes sense for the use case
-- **Documentation**: Choose the format that best communicates your API design
-- **Additional Tools**: Use whatever tools and libraries you believe are appropriate
+| Username | Password | Role |
+| --- | --- | --- |
+| `admin` | `admin` | superuser + EDITOR |
+| `editor` | `editor` | EDITOR (read + write) |
+| `reader` | `reader` | authenticated (read-only) |
 
-## Data Source
-We've provided `photos.csv` with photo data from Pexels. Each row represents a photo with details like dimensions, photographer information, various image sizes, and descriptions. Use this as your data source.
+API at `http://localhost:8000/api/v1/` · Docs at `http://localhost:8000/api/docs/`
 
-## Deliverables
-Your submission should include:
+## Manual Setup
 
-1. **Working API** with clear setup instructions
-2. **API Documentation** explaining available endpoints and how to use them
-3. **Tests** demonstrating your testing approach
-4. **README** that explains:
-   - Architecture decisions and trade-offs you made
-   - What features you implemented and why you prioritized them
-   - How to run the application and tests
-   - What you would add/change with more time
-   - Any assumptions you made
+Requires Python 3.14, PostgreSQL, Redis, and [`uv`](https://docs.astral.sh/uv/).
 
-## Evaluation Criteria
-We'll be assessing:
-- **API Design**: RESTful principles, resource modeling, endpoint design, consistency
-- **Code Quality**: Organization, patterns, maintainability, readability
-- **Database Design**: Schema design, relationships, indexing strategy
-- **Security**: Authentication implementation, authorization, input validation
-- **Error Handling**: Meaningful error messages, proper HTTP status codes, edge cases
-- **Testing**: Test coverage, test quality, testing strategy
-- **Documentation**: API docs, code documentation, setup instructions, decision rationale
+```bash
+cp .env.example .env
+uv sync --group dev
+uv run python manage.py migrate
+uv run python manage.py create_default_users
+uv run python manage.py runserver
+```
 
-## Time Expectation
-We expect this to take **2-6 hours** of focused work. If you find yourself spending significantly more time, please document what you would do next rather than trying to complete everything. We value your time and want to see how you prioritize.
+To seed the database from the provided `photos.csv`:
 
-## Submission
-- Fork this repo and commit your code there
-- Open a PR from your fork back to the main repo
-- Add the following users as reviewers so we can assess your work:
-  - James Crain (@imjamescrain)
-  - Jimmy Lien (@jlien)
-  - Nick Clucas (@nickcluc)
-  - Ryan McCue (@rymccue)
+```bash
+uv run python manage.py seed
+```
 
-## Final Thoughts
-This challenge is designed to be open-ended because we want to understand how you think about building systems, not just whether you can follow a specification. Show us your engineering judgment, your decision-making process, and what you believe "done" really means.
+Or use the `POST /api/v1/import-jobs/` endpoint to upload a CSV directly.
 
-**Any questions?** Send emails to <a href="mailto:ryan@movewithclever.com">ryan@movewithclever.com</a>. Good luck!
+
+## Sending your first requests
+Easy cURL shortcuts for auth and hitting the API:
+
+Grab JWT tokens for the `admin` user:
+```bash
+# This works if you have `jq` installed to parse JSON in the shell.
+# Save $access and $refresh tokens to environment variables for use in subsequent requests.
+read access refresh < <(
+  curl -s -X POST http://localhost:8000/api/v1/auth/token/ \
+    -H "Content-Type: application/json" \
+    -d '{"username":"admin","password":"admin"}' |
+  jq -r '.access, .refresh'
+) && echo "Got the token!" || echo "Couldn't get the token"
+```
+
+Import photos from a CSV file:
+```bash
+curl -X POST http://localhost:8000/api/v1/import-jobs \
+-H "Authorization: Bearer $access" \
+-H "Content-Type: text/csv" \
+--data-binary @photos.csv | jq
+```
+
+List photos filtered by photographer name:
+```bash
+curl -X GET http://localhost:8000/api/v1/photos/?photographer_name=Faust \
+-H "Authorization: Bearer $access" \
+-H "Content-Type: application/json" | jq
+```
+
+
+## Running Tests
+
+Tests use SQLite and in-memory caching — no external services needed:
+
+```bash
+# Install dependencies and create virtual environment
+uv sync --group dev
+
+# Activate the virtual environment
+source .venv/bin/activate
+
+# Run linters, formatters, and test suite
+pre-commit run --all-files
+
+# Run tests without coverage
+uv run pytest apps/ config/ -q
+
+# Run tests with coverage report
+uv run pytest apps/ config/ --cov=apps --cov=config --cov-report=term-missing
+```
+
+## API Documentation
+
+Modern API docs are available at `/api/docs/` (Redoc) once the server is running. The raw OpenAPI schema is at `/api/schema/` and committed to [`schema/v1.yaml`](schema/v1.yaml).
+
+The schema is regenerated, validated, and linted via pre-commit hooks on every commit, so there's no drift between the docs and the implementation.
+
+## Architecture Decisions
+
+### Data model
+
+Five models: `Photographer`, `Photo`, `PhotoVariant`, `ImportJob`, `ImportJobError`.
+
+![Data Model Diagram](docs/DB_Models.png)
+
+The FK constraint choices are deliberate. `Photographer` uses `PROTECT` — editorial metadata shouldn't silently vanish if something tries to delete a photographer that photos still reference. `PhotoVariant` cascades on photo deletion because a variant with no parent is meaningless. `Photo` holds a nullable `SET_NULL` reference to its `ImportJob`, so that photos outlive their import context — old job records can be purged without cascading into production data.
+
+`ImportJob` and `ImportJobError` together make bulk imports observable: every failed row gets its own error record with the row number, external ID, and what went wrong. The job continues processing after a row error rather than aborting, so a partially-bad CSV still produces useful data. The job status (`complete` vs. `failed`) reflects whether the import was clean, not whether it ran at all.
+
+### Error responses
+
+Every error — validation failures, auth errors, 404s, 429s, 500s — uses the same envelope:
+
+```json
+{
+  "type": "validation_error",
+  "errors": [
+    {
+      "code": "required",
+      "detail": "This field is required.",
+      "attr": "external_id"
+    }
+  ]
+}
+```
+
+Implemented in a single exception handler (`config/exceptions.py`) registered globally. Clients only need one error-parsing path.
+
+### Rate limiting
+
+Each resource group has its own independent throttle scope backed by Redis. Exhausting the photos limit doesn't affect photographers, and so on. The token endpoint is keyed on the submitted username rather than IP, which bounds per-account brute force regardless of how many source IPs an attacker controls.
+
+### RBAC
+
+Two roles: any authenticated user can read; the `EDITOR` group is required for writes. Import endpoints are editor-only on both reads and writes. Implemented with Django's built-in Groups and a custom DRF permission class — simple, transparent, and enough for a two-role system.
+
+### Pagination
+
+Page-number based (default 20, max 1000). The tradeoff is that `OFFSET` queries degrade and `COUNT(*)` runs on every list request as the dataset grows. Cursor-based pagination eliminates both but makes arbitrary page jumps impossible, which is a real UX cost worth accepting deliberately rather than by default. At the scale of CSV-ingested photos this isn't a problem; for a catalog growing into the millions it would be the first thing I'd change.
+
+## What I'd Add With More Time
+
+**Async import processing.** Right now `POST /import-jobs/` blocks while the entire CSV is processed synchronously. The right approach is to accept the upload, enqueue a Celery task (Redis is already in the stack), and return `202 Accepted` with the job ID to poll. The data model already supports this — `ImportJob` has a status field and the polling endpoint exists — it's purely a matter of moving the work off the request thread.
+
+**Structured logging.** There's no `LOGGING` configuration. In production I'd add JSON logs with request IDs and import job correlation before putting this in front of real traffic.
+
+**Full-text search.** Current search is `icontains`, which table-scans without an index. PostgreSQL's `pg_trgm` extension enables fast trigram-based fuzzy search without a separate service.
+
+**HTTPS configuration.** `prod.py` has HTTPS/HSTS settings stubbed and commented because the right config depends on the deployment topology — whether TLS terminates at the app or at a load balancer changes which settings to enable.
+
+**Error reporting.** `config/exceptions.py` is the right place to add Sentry or Grafana — one call captures every unhandled error.
+
+**Add more code and payload examples to the docs.** The OpenAPI schema has one example for the import job response, but more would be helpful — especially error responses.
+
+**Add support for multipart file uploads.** The current CSV upload approach is to send the raw file content as the request body with `Content-Type: text/csv`. This is simple and works well for small files, but multipart uploads would be more robust for larger files and better supported by HTTP clients.
+
+## Assumptions
+
+- `external_id` values from the CSV are stable identifiers from the upstream provider. Photos and photographers are deduplicated by them. Re-importing the same row logs an error rather than silently overwriting.
+- EDITOR users are provisioned manually. There's no self-service signup or role promotion — `create_default_users` is for local development and evaluation only.
+- Redis is a hard runtime dependency. Rate limiting falls back to `LocMemCache` in the test environment but there's no production fallback.
+
+
+That's all for now! Thanks for taking the time to review this.
+
+Best,
+- Branden Williams
