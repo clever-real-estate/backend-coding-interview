@@ -1,8 +1,8 @@
 import django_filters
-from .models import ImportJob, Photo, Photographer
-
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError
+
+from .models import ImportJob, Photo, Photographer
 
 
 class StrictDjangoFilterBackend(DjangoFilterBackend):

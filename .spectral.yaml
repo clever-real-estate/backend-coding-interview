@@ -1,0 +1,13 @@
+# ------------------------------------------------------------------------------
+# Spectral OpenAPI ruleset
+# https://docs.stoplight.io/docs/spectral/674b27b261c3c-overview
+#
+# Extends the built-in OAS ruleset.
+# Run manually: pre-commit run spectral-lint --hook-stage manual
+# ------------------------------------------------------------------------------
+
+extends: ["spectral:oas"]
+
+rules:
+  path-keys-no-trailing-slash: off
+  info-contact: off

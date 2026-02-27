@@ -1,0 +1,113 @@
+# ------------------------------------------------------------------------------
+# Pre-commit configuration
+#
+# Preferred setup (uv):
+#   uv sync --group dev
+#   uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+#
+# Alternative setup (pip):
+#   pip install pre-commit
+#   pre-commit install --hook-type pre-commit --hook-type commit-msg
+#
+# This project enforces:
+#   • Conventional Commit messages
+#   • A passing test suite before commit
+#   • OpenAPI schema generation, validation, and linting
+#
+# CI can also run these checks. Local hooks are here to give fast feedback.
+# ------------------------------------------------------------------------------
+
+repos:
+  # ---------------------------------------------------------------------------
+  # yamllint — YAML syntax and style
+  # https://github.com/adrienverge/yamllint
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.37.0
+    hooks:
+      - id: yamllint
+        args: [--strict, --config-file, .yamllint.yaml]
+        files: ^schema/.*\.yaml$
+        stages: [pre-commit]
+
+  # ---------------------------------------------------------------------------
+  # Ruff — linter (with auto-fix) + formatter
+  # https://docs.astral.sh/ruff/
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.2
+    hooks:
+      - id: ruff
+        args: [--fix]
+        stages: [pre-commit]
+      - id: ruff-format
+        stages: [pre-commit]
+
+  # ---------------------------------------------------------------------------
+  # Conventional Commits enforcement
+  # https://www.conventionalcommits.org/
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        # Allowed commit types (expand if needed)
+        args:
+          - feat
+          - fix
+          - docs
+          - style
+          - refactor
+          - test
+          - chore
+          - ci
+          - perf
+
+  # ---------------------------------------------------------------------------
+  # Local project hooks (run inside the project's virtual environment)
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      # Run the full test suite on every commit.
+      # If this becomes too slow over time, consider moving it to `pre-push`.
+      - id: run-tests
+        name: Run test suite
+        language: system
+        entry: uv run pytest apps/ -q --tb=short
+        stages: [pre-commit]
+        pass_filenames: false
+
+      # Generate, validate, and stage the OpenAPI schema.
+      # Uses test settings (SQLite) to avoid requiring a live DB.
+      # Writes schema/v1.yaml and stages it so it's always in sync with code.
+      - id: generate-openapi-schema
+        name: Generate & stage OpenAPI schema
+        language: system
+        entry: >-
+          bash -c
+          'DJANGO_SETTINGS_MODULE=config.settings.test
+          uv run python manage.py spectacular --validate --fail-on-warn
+          --file schema/v1.yaml &&
+          git add schema/v1.yaml'
+        stages: [pre-commit]
+        pass_filenames: false
+
+      # Lint the generated OpenAPI schema with Spectral.
+      # pre-commit manages its own Node environment — no global Node install needed.
+      # First run will be slow while pre-commit bootstraps Node + spectral-cli.
+      # Can also be run on demand: pre-commit run spectral-lint --hook-stage manual
+      # Ruleset is configured in .spectral.yaml at the project root.
+      - id: spectral-lint
+        name: Lint OpenAPI schema (Spectral)
+        language: node
+        additional_dependencies:
+          [
+            "@stoplight/spectral-cli@6",
+            "@stoplight/spectral-rulesets@1",
+            "@asyncapi/specs@6",
+          ]
+        entry: spectral lint
+        args: [schema/v1.yaml, --ruleset, .spectral.yaml, --verbose]
+        pass_filenames: false
+        stages: [pre-commit, manual]

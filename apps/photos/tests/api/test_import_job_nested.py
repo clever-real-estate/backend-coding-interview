@@ -56,7 +56,9 @@ class TestImportJobErrors(BaseImportJobErrorsTest):
         assert len(data) == 1
 
     def test_response_shape(self, editor_client, import_job):
-        error = ImportJobErrorFactory(import_job=import_job, csv_row_number=5, error_message="bad row")
+        error = ImportJobErrorFactory(
+            import_job=import_job, csv_row_number=5, error_message="bad row"
+        )
         resp = editor_client.get(self.endpoint(import_job.id))
         assert resp.status_code == 200
         item = resp.json()["results"][0]
@@ -136,7 +138,14 @@ class TestImportJobPhotos(BaseImportJobPhotosTest):
         resp = editor_client.get(self.endpoint(import_job.id))
         assert resp.status_code == 200
         item = resp.json()["results"][0]
-        for field in ("id", "external_id", "original_width", "original_height", "photographer", "variants"):
+        for field in (
+            "id",
+            "external_id",
+            "original_width",
+            "original_height",
+            "photographer",
+            "variants",
+        ):
             assert field in item
 
     def test_returns_empty_list_when_no_photos(self, editor_client, import_job):

@@ -244,4 +244,3 @@ class TestPhotographerRBAC(BasePhotographerAPITest):
     def test_editor_can_delete(self, editor_client, photographer):
         resp = editor_client.delete(f"{self.endpoint}{photographer.id}/")
         assert resp.status_code == 204
-

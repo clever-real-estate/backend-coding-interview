@@ -89,6 +89,9 @@ DATABASES = {
 # ============================================================
 
 REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
@@ -103,6 +106,7 @@ REST_FRAMEWORK = {
         "apps.photos.filters.StrictDjangoFilterBackend",
         "rest_framework.filters.OrderingFilter",
     ],
+    "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
 }
 
 
@@ -110,20 +114,63 @@ REST_FRAMEWORK = {
 # JWT
 # ============================================================
 
+JWT_ACCESS_MINUTES = config("JWT_ACCESS_MINUTES", cast=int, default=5)
+JWT_REFRESH_DAYS = config("JWT_REFRESH_DAYS", cast=int, default=1)
+
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=config("JWT_ACCESS_MINUTES", cast=int, default=5)),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=config("JWT_REFRESH_DAYS", cast=int, default=1)),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=JWT_ACCESS_MINUTES),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=JWT_REFRESH_DAYS),
 }
 
 
 # ============================================================
 # API Schema
 # ============================================================
+_DOCS_DIR = BASE_DIR / "config" / "open_api_docs"
+
+_API_DESCRIPTION = (_DOCS_DIR / "api_description.md").read_text()
+_TAG_AUTH = (
+    (_DOCS_DIR / "tag_auth.md")
+    .read_text()
+    .replace("{{JWT_ACCESS_MINUTES}}", str(JWT_ACCESS_MINUTES))
+    .replace("{{JWT_REFRESH_DAYS}}", str(JWT_REFRESH_DAYS))
+)
+_TAG_PHOTOS = (_DOCS_DIR / "tag_photos.md").read_text()
+_TAG_PHOTOGRAPHERS = (_DOCS_DIR / "tag_photographers.md").read_text()
+_TAG_PHOTO_VARIANTS = (_DOCS_DIR / "tag_photo_variants.md").read_text()
+_TAG_IMPORT_JOBS = (_DOCS_DIR / "tag_import_jobs.md").read_text()
+_TAG_SCHEMAS = (_DOCS_DIR / "tag_schemas.md").read_text()
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Photo Management API",
-    "DESCRIPTION": "RESTful API for managing photos.",
+    "DESCRIPTION": _API_DESCRIPTION,
     "VERSION": "1.0.0",
+    # Exclude the schema endpoint itself from the generated spec
+    "SERVE_INCLUDE_SCHEMA": False,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+    ],
+    # Tags control sidebar order in ReDoc / Swagger.
+    # Auth goes first so new consumers can authenticate before exploring resources.
+    "TAGS": [
+        {"name": "auth", "description": _TAG_AUTH},
+        {"name": "photos", "description": _TAG_PHOTOS},
+        {"name": "photographers", "description": _TAG_PHOTOGRAPHERS},
+        {"name": "photo-variants", "description": _TAG_PHOTO_VARIANTS},
+        {"name": "import-jobs", "description": _TAG_IMPORT_JOBS},
+        {"name": "schemas", "description": _TAG_SCHEMAS},
+    ],
+    "SERVERS": [
+        {"url": "http://localhost:8000", "description": "Local development"},
+    ],
+    # ReDoc UI configuration — see https://redocly.com/docs/redoc/config/
+    "REDOC_UI_SETTINGS": {
+        "hideDownloadButton": False,
+        "sortPropsAlphabetically": True,
+        "nativeScrollbars": False,
+        "pathInMiddlePanel": True,
+        "schemaDefinitionsTagName": "schemas",
+    },
 }
 
 

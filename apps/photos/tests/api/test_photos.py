@@ -274,7 +274,7 @@ class TestPhotoCRUD(BasePhotoAPITest):
                 "source_page_url": "http://example.com/photo",
                 "avg_color": "#AABBCC",
                 "alt": "Test photo",
-                "photographer": photographer.id,
+                "photographer_id": photographer.id,
             },
             format="json",
         )
@@ -307,23 +307,23 @@ class TestPhotoCRUD(BasePhotoAPITest):
         assert data["original_width"] == 2000
 
     def test_full_update_photo(self, editor_client, photos, photographer):
-         photo = photos[0]
+        photo = photos[0]
         resp = editor_client.put(
-            f"{self.endpoint}{existing_photo.id}/",
+            f"{self.endpoint}{photo.id}/",
             {
-                "external_id": existing_photo.external_id,
+                "external_id": photo.external_id,
                 "original_width": 1500,
                 "original_height": 1000,
-                "source_page_url": existing_photo.source_page_url,
-                "avg_color": existing_photo.avg_color,
+                "source_page_url": photo.source_page_url,
+                "avg_color": photo.avg_color,
                 "alt": "Completely updated photo",
-                "photographer": photographer.id,
+                "photographer_id": photographer.id,
             },
             format="json",
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["id"] == existing_photo.id
+        assert data["id"] == photo.id
         assert data["alt"] == "Completely updated photo"
         assert data["original_width"] == 1500
         assert data["original_height"] == 1000
@@ -367,7 +367,7 @@ class TestPhotoRBAC(BasePhotoAPITest):
                 "source_page_url": "http://example.com/photo",
                 "avg_color": "#AABBCC",
                 "alt": "Read only user",
-                "photographer": photographer.id,
+                "photographer_id": photographer.id,
             },
             format="json",
         )
@@ -395,7 +395,7 @@ class TestPhotoRBAC(BasePhotoAPITest):
                 "source_page_url": "http://example.com/photo",
                 "avg_color": "#AABBCC",
                 "alt": "Editor user",
-                "photographer": photographer.id,
+                "photographer_id": photographer.id,
             },
             format="json",
         )

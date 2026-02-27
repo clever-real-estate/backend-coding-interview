@@ -180,7 +180,7 @@ class TestImportJobUploadCSV(BaseImportJobAPITest):
             data=valid_csv.read(),
             content_type="text/csv",
         )
-        data = resp.json()
+        assert resp.status_code == 201
         assert ImportJob.objects.count() == 1
 
     def test_import_empty_csv(self, editor_client, empty_csv):
@@ -210,6 +210,7 @@ class TestImportJobUploadCSV(BaseImportJobAPITest):
 # CRUD Tests
 # ---------------------------------------------------------------------------
 
+
 class TestImportJobCRUD(BaseImportJobAPITest):
     @pytest.fixture
     def import_job(self):
@@ -228,7 +229,6 @@ class TestImportJobCRUD(BaseImportJobAPITest):
     # List is covered by other tests, so skipping it here
 
     # no one can update or delete import jobs, so skipping those tests here as well (covered in RBAC tests)
-
 
 
 # ---------------------------------------------------------------------------
@@ -266,7 +266,12 @@ class TestImportJobRBAC(BaseImportJobAPITest):
     def test_editor_cannot_full_update(self, editor_client, import_job):
         resp = editor_client.put(
             f"{self.endpoint}{import_job.id}/",
-            {"status": ImportJob.Status.FAILED, "total_rows": 10, "processed_rows": 0, "error_count": 10},
+            {
+                "status": ImportJob.Status.FAILED,
+                "total_rows": 10,
+                "processed_rows": 0,
+                "error_count": 10,
+            },
             format="json",
         )
         assert resp.status_code == 405
@@ -286,7 +291,12 @@ class TestImportJobRBAC(BaseImportJobAPITest):
     def test_non_editor_cannot_full_update(self, user_client, import_job):
         resp = user_client.put(
             f"{self.endpoint}{import_job.id}/",
-            {"status": ImportJob.Status.FAILED, "total_rows": 10, "processed_rows": 0, "error_count": 10},
+            {
+                "status": ImportJob.Status.FAILED,
+                "total_rows": 10,
+                "processed_rows": 0,
+                "error_count": 10,
+            },
             format="json",
         )
         assert resp.status_code == 403

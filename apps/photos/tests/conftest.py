@@ -7,7 +7,6 @@ from rest_framework.test import APIClient
 
 from apps.photos.permissions import Roles
 
-
 # ========================================================
 # File Fixtures
 # ========================================================

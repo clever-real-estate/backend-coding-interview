@@ -50,4 +50,3 @@ class IsEditor(BaseAuthenticatedPermission):
 
     def has_permission(self, request, view) -> bool:
         return self._has_role(request, Roles.EDITOR)
-
