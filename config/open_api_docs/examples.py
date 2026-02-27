@@ -306,3 +306,9 @@ LIST_IMPORT_JOB_PHOTOS = OpenApiExample(
     response_only=True,
     status_codes=["200"],
 )
+CREATE_IMPORT_JOB_CURL_MD = """
+```bash
+curl -X POST   -H "Authorization: Bearer $access"   -H "Content-Type: text/csv" \
+--data-binary @photos.csv   http://localhost:8000/api/v1/import-jobs
+```
+"""

@@ -172,10 +172,14 @@ paths:
           description: ''
     post:
       operationId: create_import_job
-      description: 'Upload a CSV file to start a photo import job. Send the raw CSV
-        content as the request body with `Content-Type: text/csv`. The job runs synchronously
-        and the completed job object is returned. Rows that fail are recorded as errors;
-        the job continues processing remaining rows.'
+      description: |
+        Upload a CSV file to start a photo import job. Send the raw CSV content as the request body with `Content-Type: text/csv`. The job runs synchronously and the completed job object is returned. Rows that fail are recorded as errors; the job continues processing remaining rows.
+
+        Example cURL request:
+
+        ```bash
+        curl -X POST   -H "Authorization: Bearer $access"   -H "Content-Type: text/csv" --data-binary @photos.csv   http://localhost:8000/api/v1/import-jobs
+        ```
       tags:
       - import-jobs
       requestBody:
@@ -1762,7 +1766,7 @@ tags:
       -d '{"username": "you", "password": "••••••••"}'
     ```
 
-    Returns a short-lived **access token** (default: 5 min) and a longer-lived **refresh token** (default: 1 day(s)).
+    Returns a short-lived **access token** (default: 30 min) and a longer-lived **refresh token** (default: 1 day(s)).
 
     ### Step 2 — Authorize requests
 

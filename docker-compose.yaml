@@ -46,7 +46,10 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost:8000/health/ || exit 1" ]
+      test: [ "CMD-SHELL", "python -c \"
+        import urllib.request, sys;
+        sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health').status == 200 else sys.exit(1)
+        \"" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -58,6 +61,7 @@ services:
          python manage.py collectstatic --noinput && \
          python manage.py migrate --noinput && \
          python manage.py create_default_users && \
+         echo \"\"; echo \"===\"; echo \"===  View the API docs at http://localhost:8000/api/docs/\"; echo \"===\"; echo \"\"; \
          gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 \
                                           --threads 4 --timeout 30"
 

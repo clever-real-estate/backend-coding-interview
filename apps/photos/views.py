@@ -269,7 +269,9 @@ class ImportJobViewSet(
             "Upload a CSV file to start a photo import job. "
             "Send the raw CSV content as the request body with `Content-Type: text/csv`. "
             "The job runs synchronously and the completed job object is returned. "
-            "Rows that fail are recorded as errors; the job continues processing remaining rows."
+            "Rows that fail are recorded as errors; the job continues processing remaining rows.\n\n"
+            "Example cURL request:\n"
+            f"{ex.CREATE_IMPORT_JOB_CURL_MD}"
         ),
         examples=[ex.CREATE_IMPORT_JOB_RESPONSE],
     )

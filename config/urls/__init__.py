@@ -4,7 +4,7 @@ This is the root URL configuration for the project.
 
 from django.contrib import admin
 from django.http import JsonResponse
-from django.urls import include, path, re_path
+from django.urls import include, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView
 
 from config.health import health
@@ -31,9 +31,9 @@ def handler500(request):
 
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    re_path(r"^admin/?", admin.site.urls),
     # API
-    path("api/v1/", include("config.urls.api_v1")),
+    re_path(r"^api/v1/?", include("config.urls.api_v1")),
     # OpenAPI schema (machine-readable)
     re_path(r"^api/schema/?$", SpectacularAPIView.as_view(), name="schema"),
     # Interactive docs

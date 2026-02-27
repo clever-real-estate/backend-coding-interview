@@ -39,12 +39,47 @@ uv run python manage.py seed
 
 Or use the `POST /api/v1/import-jobs/` endpoint to upload a CSV directly.
 
+
+## Sending your first requests
+Easy cURL shortcuts for auth and hitting the API:
+
+Grab JWT tokens for the `admin` user:
+```bash
+# This works if you have `jq` installed to parse JSON in the shell.
+# Save $access and $refresh tokens to environment variables for use in subsequent requests.
+read access refresh < <(
+  curl -s -X POST http://localhost:8000/api/v1/auth/token/ \
+    -H "Content-Type: application/json" \
+    -d '{"username":"admin","password":"admin"}' |
+  jq -r '.access, .refresh'
+) && echo "Got the token!" || echo "Couldn't get the token"
+```
+
+Import photos from a CSV file:
+```bash
+curl -X POST http://localhost:8000/api/v1/import-jobs \
+-H "Authorization: Bearer $access" \
+-H "Content-Type: text/csv" \
+--data-binary @photos.csv | jq
+```
+
+List photos filtered by photographer name:
+```bash
+curl -X GET http://localhost:8000/api/v1/photos/?photographer_name=Faust \
+-H "Authorization: Bearer $access" \
+-H "Content-Type: application/json" | jq
+```
+
+
 ## Running Tests
 
 Tests use SQLite and in-memory caching — no external services needed:
 
 ```bash
-# After setting up the virtual environment and installing dependencies as above
+# Install dependencies and create virtual environment
+uv sync --group dev
+
+# Activate the virtual environment
 source .venv/bin/activate
 
 # Run linters, formatters, and test suite
@@ -117,6 +152,10 @@ Page-number based (default 20, max 1000). The tradeoff is that `OFFSET` queries 
 **HTTPS configuration.** `prod.py` has HTTPS/HSTS settings stubbed and commented because the right config depends on the deployment topology — whether TLS terminates at the app or at a load balancer changes which settings to enable.
 
 **Error reporting.** `config/exceptions.py` is the right place to add Sentry or Grafana — one call captures every unhandled error.
+
+**Add more code and payload examples to the docs.** The OpenAPI schema has one example for the import job response, but more would be helpful — especially error responses.
+
+**Add support for multipart file uploads.** The current CSV upload approach is to send the raw file content as the request body with `Content-Type: text/csv`. This is simple and works well for small files, but multipart uploads would be more robust for larger files and better supported by HTTP clients.
 
 ## Assumptions
 

@@ -2,6 +2,8 @@ from .base import *  # noqa: F403
 
 DEBUG = False
 
+SECRET_KEY = "change-me-to-something-very-long-and-secret"
+
 # Lower all throttle limits to 5/min so tests only need 6 requests
 # instead of the production-sized limits (60–1000/min).
 REST_FRAMEWORK = {
