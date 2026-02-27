@@ -1,5 +1,5 @@
 import django_filters
-from .models import Photo, Photographer
+from .models import ImportJob, Photo, Photographer
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError
@@ -62,4 +62,13 @@ class PhotographerFilter(django_filters.FilterSet):
 
     class Meta:
         model = Photographer
+        fields = []
+
+
+class ImportJobFilter(django_filters.FilterSet):
+    status = django_filters.CharFilter(field_name="status", lookup_expr="iexact")
+    min_error_count = django_filters.NumberFilter(field_name="error_count", lookup_expr="gte")
+
+    class Meta:
+        model = ImportJob
         fields = []

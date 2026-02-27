@@ -6,7 +6,7 @@ import factory
 from django.utils import timezone
 from factory import fuzzy
 
-from apps.photos.models import Photo, Photographer, PhotoVariant
+from apps.photos.models import ImportJob, ImportJobError, Photo, Photographer, PhotoVariant
 
 
 class PhotographerFactory(factory.django.DjangoModelFactory):
@@ -17,7 +17,6 @@ class PhotographerFactory(factory.django.DjangoModelFactory):
     name = factory.Faker("name")
     profile_url = factory.Faker("url")
     updated_at = factory.LazyFunction(timezone.now)
-    created_at = factory.LazyFunction(timezone.now)
 
 
 class PhotoFactory(factory.django.DjangoModelFactory):
@@ -32,7 +31,6 @@ class PhotoFactory(factory.django.DjangoModelFactory):
     alt = factory.Faker("sentence", nb_words=5)
     photographer = factory.SubFactory(PhotographerFactory)
     updated_at = factory.LazyFunction(timezone.now)
-    created_at = factory.LazyFunction(timezone.now)
 
 
 class PhotoVariantFactory(factory.django.DjangoModelFactory):
@@ -44,4 +42,34 @@ class PhotoVariantFactory(factory.django.DjangoModelFactory):
     )
     image_url = factory.Faker("url")
     updated_at = factory.LazyFunction(timezone.now)
-    created_at = factory.LazyFunction(timezone.now)
+
+
+class ImportJobFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = ImportJob
+
+    status = factory.Iterator(
+        [
+            ImportJob.Status.PENDING,
+            ImportJob.Status.PROCESSING,
+            ImportJob.Status.COMPLETE,
+            ImportJob.Status.FAILED,
+        ]
+    )
+    total_rows = fuzzy.FuzzyInteger(0, 1000)
+    processed_rows = fuzzy.FuzzyInteger(0, 1000)
+    error_count = fuzzy.FuzzyInteger(0, 100)
+    started_at = factory.LazyFunction(timezone.now)
+    completed_at = factory.LazyFunction(timezone.now)
+
+    updated_at = factory.LazyFunction(timezone.now)
+
+
+class ImportJobErrorFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = ImportJobError
+
+    import_job = factory.SubFactory(ImportJobFactory)
+    csv_row_number = factory.Sequence(lambda n: n + 2)
+    external_id = factory.Sequence(lambda n: str(n))
+    error_message = factory.Faker("sentence")

@@ -20,9 +20,14 @@ router = DefaultRouter(use_regex_path=True)
 router.trailing_slash = "/?"
 router.register("photos", views.PhotoViewSet, basename="photo")
 router.register("photographers", views.PhotographerViewSet, basename="photographer")
+router.register("import-jobs", views.ImportJobViewSet, basename="import-job")
 
-photos_router = NestedDefaultRouter(router, "photos", lookup="photo")
-photos_router.register("variants", views.PhotoVariantViewSet, basename="photo-variants")
+nested_photo_variants_router = NestedDefaultRouter(router, "photos", lookup="photo")
+nested_photo_variants_router.register("variants", views.PhotoVariantViewSet, basename="photo-variants")
+
+nested_import_jobs_router = NestedDefaultRouter(router, "import-jobs", lookup="import_job")
+nested_import_jobs_router.register("errors", views.ImportJobErrorViewSet, basename="import-job-errors")
+nested_import_jobs_router.register("photos", views.ImportJobPhotoViewSet, basename="import-job-photos")
 
 
 auth_paths = [
@@ -35,8 +40,9 @@ urlpatterns = [
     # Base routes (photos, photographers)
     path("", include(router.urls)),
 
-    # Nested routes (photos/{id}/variants)
-    path("", include(photos_router.urls)),
+    # Nested routes (photos/{id}/variants, import-jobs/{id}/errors|photos)
+    path("", include(nested_photo_variants_router.urls)),
+    path("", include(nested_import_jobs_router.urls)),
     path("auth/", include(auth_paths)),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]

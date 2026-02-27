@@ -27,26 +27,27 @@ class TestPhotoOrdering(BasePhotoAPITest):
     def photos(self):
 
         base_time = datetime.now()
-        return [
+        photos = [
             PhotoFactory(
                 alt="First",
                 original_width=1000,
                 original_height=600,
-                created_at = base_time
             ),
             PhotoFactory(
                 alt="Second",
                 original_width=2000,
                 original_height=1200,
-                created_at = base_time + timedelta(seconds=1)
             ),
             PhotoFactory(
                 alt="Third",
                 original_width=3000,
                 original_height=2400,
-                created_at = base_time + timedelta(seconds=2)
             ),
         ]
+        for i, photo in enumerate(photos):
+            photo.created_at = base_time + timedelta(seconds=1 * i)
+            photo.save()
+        return photos
 
     def test_order_by_created_at_asc(self, authenticated_client, photos):
         data = self._results(self._get(authenticated_client, "?ordering=created_at"))
@@ -306,7 +307,7 @@ class TestPhotoCRUD(BasePhotoAPITest):
         assert data["original_width"] == 2000
 
     def test_full_update_photo(self, editor_client, photos, photographer):
-        existing_photo = photos[0]
+         photo = photos[0]
         resp = editor_client.put(
             f"{self.endpoint}{existing_photo.id}/",
             {

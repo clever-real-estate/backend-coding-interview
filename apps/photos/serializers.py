@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import ImportJob, Photo, Photographer, PhotoVariant
+from .models import ImportJob, ImportJobError, Photo, Photographer, PhotoVariant
 
 
 # ---------------------------------------------------------------------------
@@ -42,9 +42,8 @@ class PhotoVariantBaseSerializer(serializers.ModelSerializer):
 
 
 class PhotoVariantWriteSerializer(PhotoVariantBaseSerializer):
-    class Meta(PhotoVariantBaseSerializer.Meta):
-        fields = PhotoVariantBaseSerializer.Meta.fields
-        # photo is URL-driven, injected via perform_create on the view
+    # photo is URL-driven, injected via perform_create on the view
+    pass
 
 
 class PhotoVariantReadSerializer(PhotoVariantBaseSerializer):
@@ -98,10 +97,36 @@ class PhotoReadSerializer(PhotoBaseSerializer):
 # ---------------------------------------------------------------------------
 
 
+class ImportJobErrorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ImportJobError
+        fields = [
+            "id",
+            "csv_row_number",
+            "external_id",
+            "error_message",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
 class ImportJobSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(write_only=True)
+
     class Meta:
         model = ImportJob
         fields = [
+            "id",
+            "file",
+            "status",
+            "total_rows",
+            "processed_rows",
+            "error_count",
+            "started_at",
+            "completed_at",
+            "created_at",
+        ]
+        read_only_fields = [
             "id",
             "status",
             "total_rows",
@@ -111,4 +136,3 @@ class ImportJobSerializer(serializers.ModelSerializer):
             "completed_at",
             "created_at",
         ]
-        read_only_fields = fields

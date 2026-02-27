@@ -149,9 +149,8 @@ class TestPhotographerCRUD(BasePhotographerAPITest):
     # Read is well covered by other tests, so skipping it here
 
     def test_partial_update_photographer(self, editor_client, photographer):
-        existing_photographer = photographer
         resp = editor_client.patch(
-            f"{self.endpoint}{existing_photographer.id}/",
+            f"{self.endpoint}{photographer.id}/",
             {
                 "name": "Updated Photographer",
                 "profile_url": "http://example.com/updated_photographer",
@@ -160,16 +159,15 @@ class TestPhotographerCRUD(BasePhotographerAPITest):
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["id"] == existing_photographer.id
+        assert data["id"] == photographer.id
         assert data["name"] == "Updated Photographer"
         assert data["profile_url"] == "http://example.com/updated_photographer"
 
     def test_full_update_photographer(self, editor_client, photographer):
-        existing_photographer = photographer
         resp = editor_client.put(
-            f"{self.endpoint}{existing_photographer.id}/",
+            f"{self.endpoint}{photographer.id}/",
             {
-                "external_id": existing_photographer.external_id,
+                "external_id": photographer.external_id,
                 "name": "Completely updated photographer",
                 "id": photographer.id,
                 "profile_url": "http://example.com/updated_photographer",
@@ -178,8 +176,8 @@ class TestPhotographerCRUD(BasePhotographerAPITest):
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["id"] == existing_photographer.id
-        assert data["external_id"] == existing_photographer.external_id
+        assert data["id"] == photographer.id
+        assert data["external_id"] == photographer.external_id
         assert data["name"] == "Completely updated photographer"
         assert data["profile_url"] == "http://example.com/updated_photographer"
 

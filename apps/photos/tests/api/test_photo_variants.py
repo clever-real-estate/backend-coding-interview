@@ -15,6 +15,7 @@ pytestmark = pytest.mark.django_db
 
 class BasePhotoVariantAPITest(BaseAPITest):
     endpoint = "/api/v1/photos/{photo_id}/variants/"
+
     def populate_endpoint_photo_id(self, photo_id):
         self.endpoint = self.endpoint.format(photo_id=photo_id)
 
@@ -43,10 +44,22 @@ class TestPhotoVariantOrdering(BasePhotoVariantAPITest):
         photo = PhotoFactory()
         base_time = datetime.now()
         variants = [
-            PhotoVariantFactory(photo=photo, variant_type="original", created_at = base_time),
-            PhotoVariantFactory(photo=photo, variant_type="large", created_at = base_time + timedelta(seconds=1)),
-            PhotoVariantFactory(photo=photo, variant_type="medium", created_at = base_time + timedelta(seconds=2)),
+            PhotoVariantFactory(
+                photo=photo,
+                variant_type="original",
+            ),
+            PhotoVariantFactory(
+                photo=photo,
+                variant_type="large",
+            ),
+            PhotoVariantFactory(
+                photo=photo,
+                variant_type="medium",
+            ),
         ]
+        for i, variant in enumerate(variants):
+            variant.created_at = base_time + timedelta(seconds=1 * i)
+            variant.save()
         return variants
 
     def test_order_by_created_at_asc(self, authenticated_client, variants):
@@ -88,45 +101,48 @@ class TestPhotoVariantCRUD(BasePhotoVariantAPITest):
     # Read is covered by other tests, so skipping it here
 
     def test_partial_update_photo_variant(self, editor_client, variant):
-        existing_variant = variant
         resp = editor_client.patch(
-            f"{self.endpoint.format(photo_id=existing_variant.photo.id)}{existing_variant.id}/",
+            f"{self.endpoint.format(photo_id=variant.photo.id)}{variant.id}/",
             PHOTO_VARIANT_COMMON_PARTIAL_UPDATE_PAYLOAD,
             format="json",
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["id"] == existing_variant.id
+        assert data["id"] == variant.id
         assert data["variant_type"] == PHOTO_VARIANT_COMMON_PARTIAL_UPDATE_PAYLOAD["variant_type"]
-        assert data["image_url"] == existing_variant.image_url  # Unchanged
+        assert data["image_url"] == variant.image_url  # Unchanged
 
     def test_full_update_photo_variant(self, editor_client, variant):
-        existing_variant = variant
         resp = editor_client.put(
-            f"{self.endpoint.format(photo_id=existing_variant.photo.id)}{existing_variant.id}/",
-            {
-                "id": existing_variant.id,
-                **PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD
-            },
+            f"{self.endpoint.format(photo_id=variant.photo.id)}{variant.id}/",
+            {"id": variant.id, **PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD},
             format="json",
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["id"] == existing_variant.id
+        assert data["id"] == variant.id
         assert data["variant_type"] == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["variant_type"]
         assert data["image_url"] == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["image_url"]
-        existing_variant.refresh_from_db()
-        assert existing_variant.variant_type == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["variant_type"]
-        assert existing_variant.image_url == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["image_url"]
+        variant.refresh_from_db()
+        assert variant.variant_type == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["variant_type"]
+        assert variant.image_url == PHOTO_VARIANT_COMMON_FULL_UPDATE_PAYLOAD["image_url"]
 
     def test_delete_photo_variant(self, editor_client, variant):
         variant_to_delete = variant
-        resp = editor_client.delete(f"{self.endpoint.format(photo_id=variant_to_delete.photo.id)}{variant_to_delete.id}/")
+        resp = editor_client.delete(
+            f"{self.endpoint.format(photo_id=variant_to_delete.photo.id)}{variant_to_delete.id}/"
+        )
         assert resp.status_code == 204
 
         # Verify it no longer exists
-        get_resp = editor_client.get(f"{self.endpoint.format(photo_id=variant_to_delete.photo.id)}{variant_to_delete.id}/")
+        get_resp = editor_client.get(
+            f"{self.endpoint.format(photo_id=variant_to_delete.photo.id)}{variant_to_delete.id}/"
+        )
         assert get_resp.status_code == 404
+
+    def test_404_for_nonexistent_photo(self, authenticated_client):
+        resp = authenticated_client.get(self.endpoint.format(photo_id=99999))
+        assert resp.status_code == 404
 
 
 # ---------------------------------------------------------------------------
@@ -187,7 +203,10 @@ class TestPhotoVariantRBAC(BasePhotoVariantAPITest):
             format="json",
         )
         assert resp.status_code == 200
-        assert resp.json()["variant_type"] == PHOTO_VARIANT_COMMON_PARTIAL_UPDATE_PAYLOAD["variant_type"]
+        assert (
+            resp.json()["variant_type"]
+            == PHOTO_VARIANT_COMMON_PARTIAL_UPDATE_PAYLOAD["variant_type"]
+        )
         variant.refresh_from_db()
         assert variant.variant_type == PHOTO_VARIANT_COMMON_PARTIAL_UPDATE_PAYLOAD["variant_type"]
 

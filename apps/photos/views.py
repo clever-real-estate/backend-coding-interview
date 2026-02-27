@@ -1,11 +1,17 @@
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
+from rest_framework.generics import get_object_or_404
+from rest_framework.parsers import FileUploadParser
 from rest_framework.response import Response
 
-from apps.photos.filters import PhotoFilter, PhotographerFilter
-from apps.photos.models import Photo, Photographer, PhotoVariant
+from apps.photos.filters import ImportJobFilter, PhotoFilter, PhotographerFilter
+from apps.photos.models import ImportJob, ImportJobError, Photo, Photographer, PhotoVariant
+from apps.photos.services.import_service import PhotoCSVImportService
+from config.pagination import StandardResultsSetPagination
 
-from .permissions import IsEditorOrReadOnly
+from .permissions import IsEditor, IsEditorOrReadOnly
 from .serializers import (
+    ImportJobErrorSerializer,
+    ImportJobSerializer,
     PhotographerReadSerializer,
     PhotographerWriteSerializer,
     PhotoReadSerializer,
@@ -13,6 +19,28 @@ from .serializers import (
     PhotoVariantWriteSerializer,
     PhotoWriteSerializer,
 )
+
+
+class LenientFileUploadParser(FileUploadParser):
+    """
+    A FileUploadParser that tolerates missing or malformed
+    Content-Disposition filenames.
+
+    If a filename cannot be extracted, a safe default is used
+    instead of raising an exception.
+    """
+
+    DEFAULT_FILENAME = "upload.csv"
+
+    def get_filename(self, stream, media_type, parser_context):
+        try:
+            filename = super().get_filename(stream, media_type, parser_context)
+        except Exception:
+            # DRF raises when Content-Disposition is missing or invalid.
+            # We intentionally fall back to a default filename.
+            return self.DEFAULT_FILENAME
+
+        return filename or self.DEFAULT_FILENAME
 
 
 class ReadWriteSerializerMixin:
@@ -117,13 +145,75 @@ class PhotoVariantViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
         return PhotoVariantWriteSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
-
         photo_pk = self.kwargs.get("photo_pk")
         if photo_pk is not None:
-            queryset = queryset.filter(photo_id=photo_pk)
+            get_object_or_404(Photo, pk=photo_pk)
+            return super().get_queryset().filter(photo_id=photo_pk)
 
-        return queryset
+        return super().get_queryset()
 
     def perform_create(self, serializer):
         serializer.save(photo_id=self.kwargs["photo_pk"])
+
+
+class ImportJobViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
+    """
+    API endpoint that allows import jobs to be created and listed.
+    """
+
+    parser_classes = [LenientFileUploadParser]
+    permission_classes = [IsEditor]
+
+    filterset_class = ImportJobFilter
+
+    serializer_class = ImportJobSerializer
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        return ImportJob.objects.all().order_by("-created_at")
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        file = serializer.validated_data["file"]
+
+        importer = PhotoCSVImportService(file, request.user)
+        job = importer.run()
+
+        return Response(self.get_serializer(job).data, status=status.HTTP_201_CREATED)
+
+
+class ImportJobErrorViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """
+    Lists errors for a specific import job.
+    """
+
+    serializer_class = ImportJobErrorSerializer
+    permission_classes = [IsEditor]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        get_object_or_404(ImportJob, pk=self.kwargs["import_job_pk"])
+        return ImportJobError.objects.filter(import_job_id=self.kwargs["import_job_pk"]).order_by(
+            "csv_row_number"
+        )
+
+
+class ImportJobPhotoViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """
+    Lists photos created by a specific import job.
+    """
+
+    serializer_class = PhotoReadSerializer
+    permission_classes = [IsEditor]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        get_object_or_404(ImportJob, pk=self.kwargs["import_job_pk"])
+        return (
+            Photo.objects.filter(import_job_id=self.kwargs["import_job_pk"])
+            .select_related("photographer")
+            .prefetch_related("variants")
+            .order_by("-created_at")
+        )
