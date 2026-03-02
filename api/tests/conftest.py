@@ -7,6 +7,7 @@ import requests as _requests
 BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8000")
 API_KEY = os.environ.get("API_KEY", "clever_apikey")
 AUTH_HEADERS = {"x-api-key": API_KEY}
+TIMEOUT = 10  # seconds; prevents smoke tests hanging if the stack is unresponsive
 
 
 @pytest.fixture(scope="session")

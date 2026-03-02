@@ -29,7 +29,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      # Mount source for hot-reload in development
+      # Mount source so code changes are reflected without rebuilding the image
       - ./api:/app
       # Mount CSV at /data to avoid conflict with the /app directory mount
       - ./data/photos.csv:/data/photos.csv:ro

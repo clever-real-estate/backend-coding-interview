@@ -107,7 +107,7 @@ async def list_photos(
     if id is not None:
         add("id = ?", id)
     if photographer is not None:
-        add("photographer_normalized = ?", photographer.lower())
+        add("photographer_normalized = ?", photographer.strip().lower())
     if photographer_id is not None:
         add("photographer_id = ?", photographer_id)
     if before_created_at is not None:
@@ -162,10 +162,10 @@ async def search_photos(
     params: list = []
 
     if photographer is not None:
-        params.append(f"%{photographer.lower()}%")
+        params.append(f"%{photographer.strip().lower()}%")
         conditions.append(f"photographer_normalized LIKE ${len(params)}")
     if alt is not None:
-        params.append(f"%{alt.lower()}%")
+        params.append(f"%{alt.strip().lower()}%")
         conditions.append(f"alt_normalized LIKE ${len(params)}")
 
     col = _SORT_COLUMNS[sort_by]

@@ -26,8 +26,7 @@ DEFAULT_CSV = Path(os.environ.get("PHOTOS_CSV_PATH", "/data/photos.csv"))
 
 async def import_photos(csv_path: Path = DEFAULT_CSV) -> None:
     if not csv_path.exists():
-        print(f"Error: CSV file not found at {csv_path}", file=sys.stderr)
-        sys.exit(1)
+        raise FileNotFoundError(f"CSV file not found at {csv_path}")
 
     conn = await asyncpg.connect(
         host=os.environ.get("DB_HOST", "db"),
@@ -112,4 +111,8 @@ async def import_photos(csv_path: Path = DEFAULT_CSV) -> None:
 
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_CSV
-    asyncio.run(import_photos(path))
+    try:
+        asyncio.run(import_photos(path))
+    except FileNotFoundError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)

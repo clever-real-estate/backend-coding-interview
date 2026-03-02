@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 import pytest
+from pydantic import ValidationError
 
 from routes.photos import Photo, PhotoSrc, _row_to_photo
 
@@ -84,7 +85,7 @@ def test_row_to_photo_timestamps_preserved():
 # ── PhotoSrc model validation ─────────────────────────────────────────────────
 
 def test_photo_src_requires_all_fields():
-    with pytest.raises(Exception):  # pydantic ValidationError
+    with pytest.raises(ValidationError):
         PhotoSrc(original="x")      # missing 7 fields
 
 
