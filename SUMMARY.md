@@ -4,18 +4,18 @@
 
 ## Disclosures
 
-- **Tools used**: As the instructions state "Use whatever tools and libraries you believe are appropriate.", I used IDE, web search, and AI tools to help me complete this assignment.
+- **Tools used**: As the instructions state "Use whatever tools and libraries you believe are appropriate" — I used IDE, web search, and AI tools to help me complete this assignment.
 
 ## Assumptions
 
-In real world, I would clarify the assumptions with the stakeholders before making design decisions. For the purpose of this take-home assignment, I made the following assumptions based on my understanding of the requirements and common practices in similar projects.
+In the real world, I would clarify the assumptions with the stakeholders before making design decisions. For the purpose of this take-home assignment, I made the following assumptions based on my understanding of the requirements and common practices in similar projects.
 
 - **Data**: I assume that the `photos.csv` file is well-formed and contains valid data for all required fields. I assume that the API will be used in a controlled environment where the number of photos and users is manageable without needing advanced scaling or optimization techniques.
 - **Duplicate handling**: I assume each photo `id` and `photographer_id` are unique and consistent across the lifetime of the project. If there are duplicates, the import script will update the existing records instead of creating new ones.
 
 ## Design Decisions
 
-- **API design**: I chose to return the set of all photo URLs rather than a single URL by enumerated size parameter. This is because the amount of data is limited and it allows user-side flexibility while keeping the API simple. If the data size were larger or had many more size options (or even other fields), I would consider a column-based API design where the user can specify the photo size or fields they want to retrieve. API key authentication is used via the `x-api-key` header. Authorized users are maintained in the `users` table where the hashed API key is stored. User creation/registration is not implemented and is assumed to be handled separately.
+- **API design**: I chose to return the set of all photo URLs rather than a single URL by an enumerated size parameter. This is because the amount of data is limited and it allows user-side flexibility while keeping the API simple. If the data size were larger or had many more size options (or even other fields), I would consider a column-based API design where the user can specify the photo size or fields they want to retrieve. API key authentication is used via the `x-api-key` header. Authorized users are maintained in the `users` table where the hashed API key is stored. User creation/registration is not implemented and is assumed to be handled separately.
 - **Database**: I chose PostgreSQL for the database container due to its simple and well-understood behavior for this use case. Row-based operations are appropriate since we are retrieving the entire row for queries. If the data size were larger or if we had more size options or fields to retrieve, I would consider a column-based database to avoid retrieving the entire row. Similarly, if we had no search requirements and only needed to retrieve entire records, a document-based database would be a good option.
 - **Framework**: I chose FastAPI for the API container because of its simplicity and good query parameter validation.
 - **Data model**: I chose raw SQL queries for database interaction instead of using an ORM to keep things simple and straightforward.
@@ -156,8 +156,8 @@ curl -H "x-api-key: clever_apikey" "http://localhost:8000/photos/search?photogra
 All endpoints require an API key passed via the `x-api-key` header.
 
 - API keys are hashed with SHA-256 before storage; the plain-text key is never persisted.
-- On each request the provided key is hashed and compared against the `users` table.
-- A `401` is returned for an unrecognised or inactive key; `422` if the header is missing entirely.
+- On each request, the provided key is hashed and compared against the `users` table.
+- A `401` is returned for an unrecognized or inactive key; `422` if the header is missing entirely.
 
 ## Running the Import Script
 
@@ -269,4 +269,5 @@ docker compose exec api pytest tests/smoke -v
 ## What I Would Add With More Time
 
 - **Rate limiting** — per API key request throttling to prevent abuse.
-- **Structured logging** — JSON-formatted logs with request ID, user ID, and latency for easier observability, useful for infra such as ELK stack with monitor/notification such as aws cloudwatch+sns.
+- **ORM DB access** — when the fields of the photo table grow larger with more complex filtering.
+- **Structured logging** — JSON-formatted logs with request ID, user ID, and latency for easier observability, useful for infrastructure such as the ELK stack with monitoring and alerting such as AWS CloudWatch + SNS.
