@@ -1,67 +1,99 @@
-# Clever's Backend Engineering Challenge
-👋 Hello!, Hola!, Witam!
+# PhotoManager API
 
-Thank you for taking the time to interview with Clever. This coding challenge is designed to see how you approach backend architecture, API design, and engineering best practices. We don't want this to take too much of your time (and if it does, certainly let us know!).
+A small, API-only Rails service for managing photo metadata with token-based authentication.
 
-## Overview
-Build a RESTful API for a photo management service using the provided photo dataset. This API should be production-ready, well-documented, and demonstrate your understanding of backend architecture, API design, and software engineering best practices.
+**Local Setup**
+1. Install Ruby `3.3.6` and PostgreSQL.
+2. Install gems: `bundle install`.
+3. Create and migrate the database (also loads seed data from `db/photos.csv`): `bin/rails db:setup`.
+4. Start the server: `bin/rails server`.
 
-## Core Requirements
-The baseline functionality we expect:
-- Ingest and store the provided photo data (photos.csv)
-- Implement user authentication and authorization
-- Provide API endpoints for managing and accessing photos
-- Include comprehensive API documentation
-- Write tests for your implementation
+Run tests with `bin/rails test`. If you need to reload CSV data later, use `bin/rails db:seed`.
 
-## What We Want to See
-This is intentionally open-ended. We want to see what **you** think makes a great, production-ready API. Consider implementing features and patterns you'd expect in a real-world system. Choose what you think is most important and implement thoughtfully. Quality over quantity.
+**Design**
+- API-only Rails app backed by PostgreSQL.
+- Authentication is session-based with bearer tokens. Users register or sign in to receive a `raw_token`, which is sent in the `Authorization: Bearer <token>` header. Only hashed token digests are stored.
+- Data model is normalized: `photos` belong to `photographers` and have many `photo_sources` (one URL per size). `external_id` is unique for photos and photographers, and each photo enforces unique source sizes.
+- Query and response objects separate concerns: `Api::V1::PhotosQuery` handles pagination/scoping, and `Api::V1::PhotosQueryResponse` shapes the payload. `index` returns base photo attributes plus pagination, while `show` includes photographer and source URLs.
+- The source dataset lives at `db/photos.csv`, and the schema maps directly to its fields.
 
-## Technology Choices
-- **Backend Framework**: We primarily use Django and Ruby on Rails, but you're welcome to use whatever language and framework you're most proficient in (Python, Ruby, Node.js, Go, Java, etc.)
-- **Database**: Your choice - pick what makes sense for the use case
-- **Documentation**: Choose the format that best communicates your API design
-- **Additional Tools**: Use whatever tools and libraries you believe are appropriate
+**Assumptions**
+- The API is a metadata service; it stores photo metadata and source URLs, not image binaries.
+- A photo is uniquely identified by the dataset `external_id`, which is treated as stable and globally unique.
+- Photographers are distinct entities with their own external identity and profile URL, and a photo always belongs to exactly one photographer.
+- Source URLs are immutable per photo-size; each size is stored once per photo and the sizes in the examples are an exhaustive enumeration of options.
+- Authentication is required for all API endpoints; access is scoped to authenticated users but not further restricted by ownership (single-tenant for now).
+- Pagination defaults are designed for API consumers (sensible `per_page` defaults with a hard max).
 
-## Data Source
-We've provided `photos.csv` with photo data from Pexels. Each row represents a photo with details like dimensions, photographer information, various image sizes, and descriptions. Use this as your data source.
+**Next Steps**
+- Add index filters (photographer and other criteria).
+- Add create action to enter new details.
+- Add update action to alter details.
+- Add `PhotosDatasetController` to upload a new CSV dataset.
+- Add admin user type with Pundit authorization.
+- Add response caching for photo index/show once query patterns stabilize.
+- Use session `last_used_at` tracking with forced expiration (idle timeout) for active sessions.
 
-## Deliverables
-Your submission should include:
+**API Examples**
+Assumes the server is running on `http://localhost:3000`.
 
-1. **Working API** with clear setup instructions
-2. **API Documentation** explaining available endpoints and how to use them
-3. **Tests** demonstrating your testing approach
-4. **README** that explains:
-   - Architecture decisions and trade-offs you made
-   - What features you implemented and why you prioritized them
-   - How to run the application and tests
-   - What you would add/change with more time
-   - Any assumptions you made
+Create an account:
+```bash
+curl -s -X POST http://localhost:3000/registrations \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "name": "Jane Doe",
+      "email": "jane@example.com",
+      "password": "password123",
+      "password_confirmation": "password123"
+    }
+  }'
+```
 
-## Evaluation Criteria
-We'll be assessing:
-- **API Design**: RESTful principles, resource modeling, endpoint design, consistency
-- **Code Quality**: Organization, patterns, maintainability, readability
-- **Database Design**: Schema design, relationships, indexing strategy
-- **Security**: Authentication implementation, authorization, input validation
-- **Error Handling**: Meaningful error messages, proper HTTP status codes, edge cases
-- **Testing**: Test coverage, test quality, testing strategy
-- **Documentation**: API docs, code documentation, setup instructions, decision rationale
+Log in:
+```bash
+curl -s -X POST http://localhost:3000/session \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session": {
+      "email": "jane@example.com",
+      "password": "password123"
+    }
+  }'
+```
 
-## Time Expectation
-We expect this to take **2-6 hours** of focused work. If you find yourself spending significantly more time, please document what you would do next rather than trying to complete everything. We value your time and want to see how you prioritize.
+Use the returned `raw_token` in the `Authorization` header:
+```bash
+export PHOTO_API_TOKEN="paste-raw-token-here"
+```
 
-## Submission
-- Fork this repo and commit your code there
-- Open a PR from your fork back to the main repo
-- Add the following users as reviewers so we can assess your work:
-  - James Crain (@imjamescrain)
-  - Jimmy Lien (@jlien)
-  - Nick Clucas (@nickcluc)
-  - Ryan McCue (@rymccue)
+Fetch your account:
+```bash
+curl -s http://localhost:3000/account \
+  -H "Authorization: Bearer $PHOTO_API_TOKEN"
+```
 
-## Final Thoughts
-This challenge is designed to be open-ended because we want to understand how you think about building systems, not just whether you can follow a specification. Show us your engineering judgment, your decision-making process, and what you believe "done" really means.
+Update your account:
+```bash
+curl -s -X PATCH http://localhost:3000/account \
+  -H "Authorization: Bearer $PHOTO_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "name": "Jane Updated"
+    }
+  }'
+```
 
-**Any questions?** Send emails to <a href="mailto:ryan@movewithclever.com">ryan@movewithclever.com</a>. Good luck!
+List photos (paginated):
+```bash
+curl -s "http://localhost:3000/api/v1/photos?page=1&per_page=25" \
+  -H "Authorization: Bearer $PHOTO_API_TOKEN"
+```
+
+Fetch a single photo by id (includes photographer and sources):
+```bash
+curl -s http://localhost:3000/api/v1/photos/1 \
+  -H "Authorization: Bearer $PHOTO_API_TOKEN"
+```
